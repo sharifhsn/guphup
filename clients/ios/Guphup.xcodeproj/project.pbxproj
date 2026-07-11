@@ -1,0 +1,453 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		11519B792AFB315038B172F6 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185AA9CC38A099DB29BFB65E /* APIClientTests.swift */; };
+		4D7CDFA972CDA7CFFF40C904 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C6FF640B59954944975D51A /* Views.swift */; };
+		6890A3931F58276AD9FD7F07 /* GuphupApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D91C43122A4B17D24DD4DA20 /* GuphupApp.swift */; };
+		8EBA8B93E641CF32D411E840 /* LiveKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3002129C8483C289E9647F33 /* LiveKit */; };
+		C3FF710F493D1E69D5180429 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80143453D698C255AD0DB9C0 /* Models.swift */; };
+		E320E5E0446628152E20CC82 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 975B3C8EAB390C4488A2F01E /* APIClient.swift */; };
+		E335ACCBD660FEBC71B8D2CC /* AudioRoomModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F62A5925B6BAF18A5474F9A8 /* AudioRoomModel.swift */; };
+		FDEB912560987849921C5EF2 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0EC786BD4421B5D8483A00 /* AppModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CA1BA1E41ECDF63C7D88D048 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A9F0D61D5310D3ED3778613C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 81926CB79B757B9CD38E399F;
+			remoteInfo = Guphup;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		185AA9CC38A099DB29BFB65E /* APIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientTests.swift; sourceTree = "<group>"; };
+		1C6FF640B59954944975D51A /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		2B82044C084785A004FAA33C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6F78FDC51E5A2C3FBFDEA9D5 /* Guphup.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Guphup.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		80143453D698C255AD0DB9C0 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		975B3C8EAB390C4488A2F01E /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		BD0EC786BD4421B5D8483A00 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		C09601CC4A748D80BD87F6CA /* GuphupTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GuphupTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D91C43122A4B17D24DD4DA20 /* GuphupApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuphupApp.swift; sourceTree = "<group>"; };
+		F62A5925B6BAF18A5474F9A8 /* AudioRoomModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRoomModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9C9545B6A9207F1ABAC34CFA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8EBA8B93E641CF32D411E840 /* LiveKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B7EE4CACF2E78973E2C2098 /* GuphupTests */ = {
+			isa = PBXGroup;
+			children = (
+				185AA9CC38A099DB29BFB65E /* APIClientTests.swift */,
+			);
+			path = GuphupTests;
+			sourceTree = "<group>";
+		};
+		933EDD5FB9B68657035C54F7 /* Guphup */ = {
+			isa = PBXGroup;
+			children = (
+				975B3C8EAB390C4488A2F01E /* APIClient.swift */,
+				BD0EC786BD4421B5D8483A00 /* AppModel.swift */,
+				F62A5925B6BAF18A5474F9A8 /* AudioRoomModel.swift */,
+				D91C43122A4B17D24DD4DA20 /* GuphupApp.swift */,
+				2B82044C084785A004FAA33C /* Info.plist */,
+				80143453D698C255AD0DB9C0 /* Models.swift */,
+				1C6FF640B59954944975D51A /* Views.swift */,
+			);
+			path = Guphup;
+			sourceTree = "<group>";
+		};
+		9FFDB4059CA963052D61B595 = {
+			isa = PBXGroup;
+			children = (
+				933EDD5FB9B68657035C54F7 /* Guphup */,
+				2B7EE4CACF2E78973E2C2098 /* GuphupTests */,
+				A76E832F29F74F06F6076997 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A76E832F29F74F06F6076997 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6F78FDC51E5A2C3FBFDEA9D5 /* Guphup.app */,
+				C09601CC4A748D80BD87F6CA /* GuphupTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		81926CB79B757B9CD38E399F /* Guphup */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE61576357B926A8EEB3203B /* Build configuration list for PBXNativeTarget "Guphup" */;
+			buildPhases = (
+				19A8741AE527A8988D6E208F /* Sources */,
+				9C9545B6A9207F1ABAC34CFA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Guphup;
+			packageProductDependencies = (
+				3002129C8483C289E9647F33 /* LiveKit */,
+			);
+			productName = Guphup;
+			productReference = 6F78FDC51E5A2C3FBFDEA9D5 /* Guphup.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F025EBEE2E3D1C216D570633 /* GuphupTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2DBFD4C1273BBD35A6C25D81 /* Build configuration list for PBXNativeTarget "GuphupTests" */;
+			buildPhases = (
+				E0E0F66074D601AEDD775A3F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B77BDBF6BFF0BAF476550956 /* PBXTargetDependency */,
+			);
+			name = GuphupTests;
+			packageProductDependencies = (
+			);
+			productName = GuphupTests;
+			productReference = C09601CC4A748D80BD87F6CA /* GuphupTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A9F0D61D5310D3ED3778613C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					81926CB79B757B9CD38E399F = {
+						DevelopmentTeam = "";
+					};
+					F025EBEE2E3D1C216D570633 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 12D4C912CCE90D36BDEE2568 /* Build configuration list for PBXProject "Guphup" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9FFDB4059CA963052D61B595;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A9CAD13BE92BABCB31329143 /* XCRemoteSwiftPackageReference "client-sdk-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A76E832F29F74F06F6076997 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				81926CB79B757B9CD38E399F /* Guphup */,
+				F025EBEE2E3D1C216D570633 /* GuphupTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		19A8741AE527A8988D6E208F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E320E5E0446628152E20CC82 /* APIClient.swift in Sources */,
+				FDEB912560987849921C5EF2 /* AppModel.swift in Sources */,
+				E335ACCBD660FEBC71B8D2CC /* AudioRoomModel.swift in Sources */,
+				6890A3931F58276AD9FD7F07 /* GuphupApp.swift in Sources */,
+				C3FF710F493D1E69D5180429 /* Models.swift in Sources */,
+				4D7CDFA972CDA7CFFF40C904 /* Views.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0E0F66074D601AEDD775A3F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11519B792AFB315038B172F6 /* APIClientTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B77BDBF6BFF0BAF476550956 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 81926CB79B757B9CD38E399F /* Guphup */;
+			targetProxy = CA1BA1E41ECDF63C7D88D048 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1A604D423FDE40F50C0C989E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Guphup/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.guphup.app;
+				PRODUCT_NAME = Guphup;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3AEDFF37335E09498A86F035 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.guphup.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Guphup.app/Guphup";
+			};
+			name = Debug;
+		};
+		802096E408F9463BEC855528 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.guphup.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Guphup.app/Guphup";
+			};
+			name = Release;
+		};
+		A146AFE6F4BF3E3652579902 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		CFDE26158553168B09A14730 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Guphup/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.guphup.app;
+				PRODUCT_NAME = Guphup;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D53AB44E68B65556AD3F1E62 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		12D4C912CCE90D36BDEE2568 /* Build configuration list for PBXProject "Guphup" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D53AB44E68B65556AD3F1E62 /* Debug */,
+				A146AFE6F4BF3E3652579902 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2DBFD4C1273BBD35A6C25D81 /* Build configuration list for PBXNativeTarget "GuphupTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3AEDFF37335E09498A86F035 /* Debug */,
+				802096E408F9463BEC855528 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EE61576357B926A8EEB3203B /* Build configuration list for PBXNativeTarget "Guphup" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A604D423FDE40F50C0C989E /* Debug */,
+				CFDE26158553168B09A14730 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A9CAD13BE92BABCB31329143 /* XCRemoteSwiftPackageReference "client-sdk-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/livekit/client-sdk-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.15.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3002129C8483C289E9647F33 /* LiveKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A9CAD13BE92BABCB31329143 /* XCRemoteSwiftPackageReference "client-sdk-swift" */;
+			productName = LiveKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A9F0D61D5310D3ED3778613C /* Project object */;
+}

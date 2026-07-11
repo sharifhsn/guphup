@@ -1,0 +1,56 @@
+SHELL := /usr/bin/env bash
+.DEFAULT_GOAL := help
+COMPOSE := docker compose --env-file .env -f infrastructure/compose.yaml
+
+.PHONY: help local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check prototype-web
+
+help:
+	@printf '%s\n' 'local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check prototype-web'
+
+local:
+	bash scripts/init-env.sh
+	$(COMPOSE) --profile local-media up -d --build db livekit-local api
+	$(COMPOSE) run --rm --no-deps --entrypoint /usr/local/bin/seed api
+
+bootstrap:
+	bash scripts/init-env.sh
+	$(COMPOSE) --profile local-media up -d db livekit-local
+	$(COMPOSE) run --rm migrate
+	$(COMPOSE) run --rm --no-deps --entrypoint /usr/local/bin/seed api
+
+infra-up:
+	$(COMPOSE) --profile local-media up -d --build
+
+infra-down:
+	$(COMPOSE) down
+
+migrate:
+	$(COMPOSE) run --rm migrate
+
+dev:
+	bash scripts/init-env.sh
+	set -a; . ./.env; set +a; cargo run --manifest-path backend/Cargo.toml --bin guphup-control-plane
+
+test:
+	bash scripts/init-env.sh
+	set -a; . ./.env; set +a; TEST_DATABASE_URL="$$DATABASE_URL" cargo test --manifest-path backend/Cargo.toml --all-targets
+
+check: contract-check
+	cargo fmt --manifest-path backend/Cargo.toml --all -- --check
+	cargo clippy --manifest-path backend/Cargo.toml --all-targets --all-features -- -D warnings
+	$(MAKE) test
+
+contract-check:
+	bash scripts/contract-check.sh
+
+media-smoke:
+	uv run --script scripts/media-smoke.py
+
+ios-project:
+	cd clients/ios && xcodegen generate
+
+ios-check: ios-project
+	xcodebuild -quiet -project clients/ios/Guphup.xcodeproj -scheme Guphup -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+
+prototype-web:
+	cd prototype/expo && npm run web

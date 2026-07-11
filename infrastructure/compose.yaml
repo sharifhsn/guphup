@@ -1,0 +1,70 @@
+name: guphup
+
+services:
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: guphup
+      POSTGRES_USER: guphup
+      POSTGRES_PASSWORD: local-guphup-password
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U guphup -d guphup"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    entrypoint: ["/usr/local/bin/migrate"]
+    environment:
+      DATABASE_URL: postgres://guphup:local-guphup-password@db:5432/guphup
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      GUPHUP_ENV: local
+      GUPHUP_BIND: 0.0.0.0:8080
+      GUPHUP_PUBLIC_BASE_URL: ${GUPHUP_PUBLIC_BASE_URL:-http://127.0.0.1:8080}
+      GUPHUP_DEV_AUTH: "true"
+      DATABASE_URL: postgres://guphup:local-guphup-password@db:5432/guphup
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://127.0.0.1:7880}
+      LIVEKIT_API_URL: ws://livekit-local:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Run bash scripts/init-env.sh first}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Run bash scripts/init-env.sh first}
+    ports:
+      - "${API_BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:8080/health/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # LOCAL MEDIA ONLY. This self-hosted profile is not a production topology.
+  livekit-local:
+    image: livekit/livekit-server:v1.9.6
+    profiles: [local-media]
+    command: ["--bind", "0.0.0.0", "--keys", "${LIVEKIT_API_KEY:?Run bash scripts/init-env.sh first}: ${LIVEKIT_API_SECRET:?Run bash scripts/init-env.sh first}"]
+    environment:
+      NODE_IP: ${LIVEKIT_NODE_IP:-}
+    ports:
+      - "${LIVEKIT_BIND_ADDRESS:-127.0.0.1}:7880:7880"
+      - "${LIVEKIT_BIND_ADDRESS:-127.0.0.1}:7881:7881"
+      - "${LIVEKIT_BIND_ADDRESS:-127.0.0.1}:7882:7882/udp"
+
+volumes:
+  postgres-data:

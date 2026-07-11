@@ -1,36 +1,61 @@
-# GupHup Live
+# Guphup
 
-GupHup Live is a cross-platform live-call marketplace built around three actions:
+Guphup is an iPhone-first, audio-only live network: hosts start public or invite-only conversations, listeners discover and follow trusted hosts, and most participants remain listen-only. The first production milestone is a real two-person LiveKit audio path backed by a Rust control plane and PostgreSQL—not a multi-platform UI scaffold.
 
-- Join a Call
-- Start a Call
-- Advertise on a Call
+## Repository map
 
-This first product build includes responsive iPhone, iPad, Android and Windows-web interfaces; live-call discovery; host setup and scheduling; opt-in calendar handoff; an advertiser bidding flow; a simulated live-call stage; and the seven-second-every-seven-minutes sponsorship experience.
+- `prototype/expo/` — preserved executable UX/product reference from the original MVP
+- `backend/` — Rust/Axum control plane, PostgreSQL migrations, authorization, ranking and LiveKit token issuance
+- `clients/ios/` — native SwiftUI iPhone client
+- `contracts/` — generated OpenAPI contract checked against the backend
+- `infrastructure/` — local Compose and an EC2/ALB-oriented deployment reference; nothing is deployed automatically
+- `docs/` — audit, architecture, implementation plan, security model and handoff
 
-## Run locally
+## Local development
 
-Use Node.js 22.13 or newer.
+Prerequisites: Docker Desktop (or OrbStack), Rust 1.96+, Xcode 26+, XcodeGen, and an installed iOS Simulator runtime. The local defaults contain development-only credentials and must never be reused outside local development.
 
 ```bash
-npm install
+make local
+```
+
+That one command creates `.env`, starts PostgreSQL, runs all migrations, seeds Host Alice and Listener Bob, starts local LiveKit, and starts the API. Then generate/open the native project:
+
+```bash
+make ios-project
+open clients/ios/Guphup.xcodeproj
+```
+
+Run all checks with:
+
+```bash
+make check
+```
+
+Exercise two real API-issued LiveKit participants, synthetic microphone audio, RoomService-confirmed listener publish denial, provider-confirmed presence, reconnect, private access, provider connectivity control, room deletion, ended-call rejoin denial, and persisted end state with:
+
+```bash
+make media-smoke
+```
+
+The local smoke output deliberately reports `ended_token_replay_rejected_by_provider: false`: token revocation is a LiveKit Cloud feature, not a self-hosted LiveKit capability. Local grants expire after five minutes, the API never mints a new grant for an ended call, and a repeated host-end request cleans up any locally recreated room. Set `GUPHUP_SMOKE_EXPECT_TOKEN_REVOCATION=1` when running the same smoke against LiveKit Cloud so provider replay becomes a hard assertion.
+
+Local identities:
+
+- Host Alice: `11111111-1111-4111-8111-111111111111`
+- Listener Bob: `22222222-2222-4222-8222-222222222222`
+- Seeded private access code: `guphup-local`
+
+The Expo reference remains runnable independently:
+
+```bash
+cd prototype/expo
+npm ci
 npm run web
 ```
 
-For iOS and Android calendar integration, create an Expo development build because Expo Calendar is not supported in Expo Go for SDK 57.
+## Production boundaries
 
-```bash
-npx expo run:ios
-npx expo run:android
-```
+PostgreSQL is authoritative for users, calls, access, moderation and measured events. LiveKit is the media plane; the backend alone issues short-lived, room-scoped tokens. Redis is optional and non-authoritative. Advertising is modeled but billing is intentionally deferred until listener measurement is trustworthy. The committed authentication implementation is deliberately local-only; do not expose it to the internet before replacing the development identity header with a real identity provider.
 
-## Quality checks
-
-```bash
-npm run typecheck
-npm run build:web
-```
-
-## Current scope
-
-The app currently uses realistic in-memory sample calls. Production work still requires authentication, verified-host onboarding, a real-time audio provider, backend persistence, moderation services, advertiser billing, auction settlement, fraud controls and store-compliant release configuration.
+See [current handoff and phone install](docs/HANDOFF.md), [Architecture](docs/ARCHITECTURE.md), [Phased implementation](docs/PHASED_IMPLEMENTATION.md), [Prototype audit](docs/PROTOTYPE_AUDIT.md), [Threat model](docs/THREAT_MODEL.md), and [primary references](docs/REFERENCES.md).
