@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "GupHup Live",
+    "slug": "guphup-live",
+    "version": "1.0.0",
+    "scheme": "guphup",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07111F",
+    "plugins": [
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow GupHup Live to add joined and hosted calls to your calendar.",
+          "writeOnlyCalendarPermission": "Allow GupHup Live to add calls to your calendar.",
+          "writeOnlyAccess": false
+        }
+      ],
+      "expo-font"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.guphup.live"
+    },
+    "android": {
+      "package": "com.guphup.live",
+      "adaptiveIcon": {
+        "backgroundColor": "#07111F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "GupHup Live",
+      "shortName": "GupHup",
+      "description": "Start a call. Join a call. Advertise on a call."
+    }
+  }
+}
