@@ -25,6 +25,13 @@ DerivedData/
 **/xcuserdata/
 *.xcuserstate
 
+# Android tooling
+clients/android/.gradle/
+clients/android/.idea/
+clients/android/local.properties
+clients/android/**/build/
+clients/android/**/*.iml
+
 # Local infrastructure state
 infrastructure/.data/
 

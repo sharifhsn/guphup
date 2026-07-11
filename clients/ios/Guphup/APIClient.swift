@@ -50,6 +50,7 @@ struct APIClient: Sendable {
     func end(_ id: UUID) async throws { try await requestVoid("v1/calls/\(id)/end") }
     func rate(_ id: UUID, rating: Int) async throws { try await requestVoid("v1/calls/\(id)/ratings", body: RatingRequest(rating: rating)) }
     func follow(hostID: UUID, followed: Bool) async throws { try await requestVoid("v1/hosts/\(hostID)/follow", method: followed ? "PUT" : "DELETE") }
+    func block(userID: UUID, blocked: Bool) async throws { try await requestVoid("v1/users/\(userID)/block", method: blocked ? "PUT" : "DELETE") }
     func report(_ id: UUID, reason: String, details: String?) async throws { try await requestVoid("v1/calls/\(id)/reports", body: ReportRequest(reason: reason, details: details)) }
 }
 

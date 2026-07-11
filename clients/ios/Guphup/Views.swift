@@ -108,6 +108,7 @@ struct CallRow: View {
 
 struct CallDetailView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     let call: Call
     @State private var detail: Call?
     @State private var accessCode = ""
@@ -117,6 +118,7 @@ struct CallDetailView: View {
     @State private var inviteRole: ParticipantRole = .listener
     @State private var invite: InviteResponse?
     @State private var showingReportConfirmation = false
+    @State private var showingBlockConfirmation = false
 
     private var shown: Call { detail ?? call }
     private var isHost: Bool { shown.hostID == model.profile.id }
@@ -178,6 +180,14 @@ struct CallDetailView: View {
                 Task { await report() }
             }
             Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Block this host?", isPresented: $showingBlockConfirmation) {
+            Button("Block host", role: .destructive) {
+                Task { await blockHost() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Their calls will disappear from discovery and neither of you can join the other’s calls.")
         }
     }
 
@@ -252,6 +262,7 @@ struct CallDetailView: View {
                     .buttonStyle(.borderedProminent)
             }
             Button("Report call", role: .destructive) { showingReportConfirmation = true }
+            Button("Block host", role: .destructive) { showingBlockConfirmation = true }
         }
         .padding()
         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
@@ -321,6 +332,14 @@ struct CallDetailView: View {
     private func report() async {
         do { try await model.api?.report(shown.id, reason: "inappropriate_content", details: nil) }
         catch { model.errorMessage = error.localizedDescription }
+    }
+
+    private func blockHost() async {
+        do {
+            try await model.api?.block(userID: shown.hostID, blocked: true)
+            await model.loadCalls()
+            dismiss()
+        } catch { model.errorMessage = error.localizedDescription }
     }
 }
 

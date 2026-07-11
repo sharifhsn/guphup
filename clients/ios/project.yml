@@ -7,7 +7,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: BLFYW88GD4
 packages:
   LiveKit:
     url: https://github.com/livekit/client-sdk-swift.git
@@ -22,6 +22,7 @@ targets:
       properties:
         NSMicrophoneUsageDescription: Guphup uses the microphone when you host, co-host, or speak in an audio call.
         NSLocalNetworkUsageDescription: Guphup connects to the local development API and audio server during testing.
+        GuphupAPIBaseURL: $(GUPHUP_API_BASE_URL)
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false
           NSAllowsLocalNetworking: true

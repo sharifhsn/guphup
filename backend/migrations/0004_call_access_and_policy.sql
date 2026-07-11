@@ -12,3 +12,4 @@ CREATE TABLE call_access_credentials (
     algorithm text NOT NULL CHECK (algorithm = 'argon2id'),
     rotated_at timestamptz NOT NULL DEFAULT now()
 );
+

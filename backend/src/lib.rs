@@ -1,8 +1,10 @@
+pub mod advertising;
 pub mod api;
 pub mod auth;
 pub mod config;
 pub mod error;
 pub mod ranking;
+pub mod webhooks;
 
 use api::*;
 use axum::{
@@ -27,6 +29,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 use utoipa::OpenApi;
+use webhooks::receive_livekit_webhook;
 
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 
@@ -72,11 +75,13 @@ pub fn router(state: AppState) -> Router {
         .route("/health/ready", get(ready))
         .route("/metrics", get(metrics))
         .route("/openapi.json", get(openapi))
+        .route("/v1/webhooks/livekit", post(receive_livekit_webhook))
         .route("/v1/calls", get(discover_calls).post(create_call))
         .route("/v1/calls/{id}", get(get_call))
         .route("/v1/calls/{id}/start", post(start_call))
         .route("/v1/calls/{id}/invites", post(create_invite))
         .route("/v1/calls/{id}/join", post(join_call))
+        .route("/v1/calls/{id}/participation", get(get_participation))
         .route("/v1/calls/{id}/presence", post(confirm_presence))
         .route("/v1/calls/{id}/leave", post(leave_call))
         .route("/v1/calls/{id}/end", post(end_call))
@@ -86,6 +91,11 @@ pub fn router(state: AppState) -> Router {
             "/v1/hosts/{id}/follow",
             put(follow_host).delete(unfollow_host),
         )
+        .route(
+            "/v1/hosts/{id}/sponsorship-value",
+            get(get_sponsorship_value),
+        )
+        .route("/v1/users/{id}/block", put(block_user).delete(unblock_user))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             count_requests,

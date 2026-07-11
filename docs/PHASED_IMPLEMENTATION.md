@@ -22,7 +22,7 @@ Deliver:
 
 Exit gate: backend tests pass against a real migrated PostgreSQL instance; an unauthorized user cannot discover or join a private call; generated OpenAPI matches the committed contract.
 
-## Phase 2 — SwiftUI listening and hosting loop
+## Phase 2 — native mobile listening and hosting loop
 
 Deliver:
 
@@ -31,12 +31,14 @@ Deliver:
 - Listener subscription, host microphone publication, mute, participant/connection state, leave and host end.
 - Background audio entitlement, microphone purpose string, interruption and route-change handling.
 - Clear error states for expired grants, denied mic access, offline API, LiveKit disconnect and revoked access.
+- Native Kotlin/Jetpack Compose app using the same OpenAPI control plane and server-issued LiveKit roles, with public/private discovery and creation, invitations, listener/host media behavior, follows, ratings, reports, and bilateral blocks.
+- Debug-only same-LAN endpoint configuration for a physical Galaxy; no client derives its own room identity or publication role.
 
-Exit gate: generic iOS Simulator build succeeds; with signing and LiveKit credentials, two distinct physical devices exchange audio with correct publish permissions and recover from a forced reconnect.
+Exit gate: generic iOS and Android builds succeed; with signing/device authorization and LiveKit credentials, two distinct physical phones exchange audio with correct publish permissions and recover from a forced reconnect.
 
 ## Phase 3 — trustworthy social and safety loop
 
-Deliver follows, ratings, would-return signal, reports, moderation queue/audit, block enforcement, verified audience-session reconciliation and ranking snapshots. Do not promote unverified client counters into ranking inputs.
+Deliver follows, ratings, would-return signal, reports, moderation queue/audit, block enforcement, verified audience-session reconciliation and ranking snapshots. Bilateral block enforcement and signed webhook reconciliation are now implemented; the operator queue, repair sweep, broader audits, and offline snapshots remain. Do not promote unverified client counters into ranking inputs.
 
 Exit gate: ranking results are reproducible from persisted inputs and moderation/access decisions are auditable.
 
@@ -46,11 +48,11 @@ Deliver EC2/ALB/RDS deployment automation, secret injection, migration job, dash
 
 ## Deferred clients and monetization
 
-Android/Compose, responsive PWA, Tauri desktop clients, recordings, real campaign billing, auctions and payouts are explicitly deferred. Their contracts are modeled so they do not force a call/measurement rewrite, but they do not block the iPhone audio milestone.
+Responsive PWA, Tauri desktop clients, recordings, real campaign billing, auctions and payouts are explicitly deferred. Their contracts are modeled so they do not force a call/measurement rewrite, but they do not block the physical mobile audio milestone.
 
 ## Required external inputs
 
 - LiveKit Cloud URL, API key and API secret for a production-quality device test.
-- Apple developer team/signing access and two provisioned iPhones for the milestone smoke test.
-- A public HTTPS API endpoint reachable by both phones.
+- Apple developer team/signing access for the iPhone and USB-debug authorization for the Galaxy physical smoke test.
+- An API endpoint and LiveKit node reachable by both phones; same-LAN HTTP/WS is development-only and a public beta requires HTTPS/WSS.
 - Explicit approval before provisioning AWS, purchasing services, registering domains or submitting builds.

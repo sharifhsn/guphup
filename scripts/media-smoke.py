@@ -65,6 +65,28 @@ async def api(
     return await asyncio.to_thread(api_request, method, path, user, body)
 
 
+async def wait_for_participation(
+    call_id: str,
+    user: str,
+    *,
+    active: bool,
+    require_verified: bool = False,
+    timeout: float = 10.0,
+) -> dict[str, Any]:
+    deadline = asyncio.get_running_loop().time() + timeout
+    last: dict[str, Any] | None = None
+    while asyncio.get_running_loop().time() < deadline:
+        last = await api("GET", f"/v1/calls/{call_id}/participation", user)
+        if last["active"] is active and (
+            not require_verified or last["verified_at"] is not None
+        ):
+            return last
+        await asyncio.sleep(0.1)
+    raise AssertionError(
+        f"participation did not become active={active}, verified={require_verified}; last={last}"
+    )
+
+
 def observe_audio(room: rtc.Room) -> tuple[asyncio.Event, list[asyncio.Task[None]]]:
     received = asyncio.Event()
     tasks: list[asyncio.Task[None]] = []
@@ -184,6 +206,7 @@ async def main() -> None:
         await wait_for_participant(listener, ALICE)
         await api("POST", f"/v1/calls/{call_id}/presence", ALICE)
         await api("POST", f"/v1/calls/{call_id}/presence", BOB)
+        await wait_for_participation(call_id, BOB, active=True, require_verified=True)
         listener_publish_permission_denied = True
 
         track = rtc.LocalAudioTrack.create_audio_track("smoke-microphone", source)
@@ -196,7 +219,8 @@ async def main() -> None:
         await publisher
 
         await disconnect_room(listener, closed_rooms)
-        await api("POST", f"/v1/calls/{call_id}/leave", BOB)
+        closed_participation = await wait_for_participation(call_id, BOB, active=False)
+        webhook_disconnect_reconciled = closed_participation["left_at"] is not None
         reconnected_grant = await api("POST", f"/v1/calls/{call_id}/join", BOB, {})
         assert reconnected_grant["participant_role"] == "listener"
         reconnected_listener = rtc.Room()
@@ -212,6 +236,7 @@ async def main() -> None:
         )
         await wait_for_participant(reconnected_listener, ALICE)
         await api("POST", f"/v1/calls/{call_id}/presence", BOB)
+        await wait_for_participation(call_id, BOB, active=True, require_verified=True)
         await publish_sine(source, frames=40)
         await asyncio.wait_for(reconnected_received.wait(), timeout=10)
 
@@ -285,6 +310,12 @@ async def main() -> None:
         )
         assert private_grant["participant_role"] == "listener"
         provider_control_room = rtc.Room()
+        blocked_listener_disconnected = asyncio.Event()
+
+        @provider_control_room.on("disconnected")
+        def on_blocked_listener_disconnected(*_args: Any) -> None:
+            blocked_listener_disconnected.set()
+
         await asyncio.wait_for(
             provider_control_room.connect(
                 private_grant["livekit_url"], private_grant["token"]
@@ -292,8 +323,28 @@ async def main() -> None:
             timeout=5,
         )
         await api("POST", f"/v1/calls/{private_id}/presence", BOB)
+        await wait_for_participation(private_id, BOB, active=True, require_verified=True)
+        await api("PUT", f"/v1/users/{BOB}/block", ALICE)
+        await asyncio.wait_for(blocked_listener_disconnected.wait(), timeout=10)
+        await wait_for_participation(private_id, BOB, active=False)
+        try:
+            await api(
+                "POST",
+                f"/v1/calls/{private_id}/join",
+                BOB,
+                {"access_code": "guphup-smoke", "invite_token": None},
+            )
+            raise AssertionError("a blocked listener received a new media token")
+        except ApiFailure as error:
+            assert error.status == 403
+        await api("DELETE", f"/v1/users/{BOB}/block", ALICE)
         await disconnect_room(provider_control_room, closed_rooms)
-        await api("POST", f"/v1/calls/{private_id}/leave", BOB)
+        try:
+            await api("POST", f"/v1/calls/{private_id}/leave", BOB)
+        except ApiFailure as error:
+            # A fast provider webhook may have already closed the same session.
+            if error.status != 404:
+                raise
         await api("POST", f"/v1/calls/{private_id}/end", ALICE)
 
         if EXPECT_PROVIDER_TOKEN_REVOCATION and not replay_rejected:
@@ -316,6 +367,7 @@ async def main() -> None:
                         listener_publish_permission_denied
                     ),
                     "listener_reconnected": True,
+                    "webhook_disconnect_reconciled": webhook_disconnect_reconciled,
                     "audio_frames_received": True,
                     "room_deleted_on_end": True,
                     "ended_call_rejoin_rejected_by_api": ended_call_rejoin_rejected,
@@ -323,6 +375,7 @@ async def main() -> None:
                         EXPECT_PROVIDER_TOKEN_REVOCATION
                     ),
                     "provider_connectivity_control": True,
+                    "active_block_ejection_succeeded": True,
                     "ended_token_replay_rejected_by_provider": replay_rejected,
                     "private_access_checked": True,
                     "persisted_state": persisted["state"],

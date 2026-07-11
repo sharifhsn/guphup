@@ -18,7 +18,11 @@ import Observation
         let defaults = UserDefaults.standard
         let storedID = defaults.string(forKey: "guphup.devProfile").flatMap(UUID.init(uuidString:))
         profile = DevProfile.profiles.first(where: { $0.id == storedID }) ?? DevProfile.profiles[0]
-        baseURLText = defaults.string(forKey: "guphup.apiBaseURL") ?? "http://127.0.0.1:8080"
+        let bundledURL = Bundle.main.object(forInfoDictionaryKey: "GuphupAPIBaseURL") as? String
+        let buildURL = bundledURL.flatMap { $0.isEmpty ? nil : $0 }
+        baseURLText = defaults.string(forKey: "guphup.apiBaseURL")
+            ?? buildURL
+            ?? "http://127.0.0.1:8080"
     }
 
     var api: APIClient? { URL(string: baseURLText).map { APIClient(baseURL: $0, userID: profile.id) } }

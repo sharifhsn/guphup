@@ -670,6 +670,7 @@ version = "0.1.0"
 dependencies = [
  "argon2",
  "axum",
+ "base64 0.22.1",
  "livekit-api",
  "secrecy",
  "serde",
@@ -1128,6 +1129,7 @@ version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1006f7c009369fe5f16f2eb6e93d6d0dcb2b427306a2f61b26ff5d2e440ec282"
 dependencies = [
+ "base64 0.21.7",
  "device-info",
  "hmac 0.12.1",
  "http",
@@ -1144,6 +1146,7 @@ dependencies = [
  "rustls-native-certs",
  "scopeguard",
  "serde",
+ "serde_json",
  "sha2 0.10.9",
  "signature",
  "thiserror 2.0.18",

@@ -1,11 +1,13 @@
 SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose --env-file .env -f infrastructure/compose.yaml
+ANDROID_SDK_ROOT ?= /opt/homebrew/share/android-commandlinetools
+GUPHUP_ANDROID_API_URL ?= http://10.0.2.2:8080
 
-.PHONY: help local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check prototype-web
+.PHONY: help local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check android-check android-install prototype-web
 
 help:
-	@printf '%s\n' 'local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check prototype-web'
+	@printf '%s\n' 'local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check android-check android-install prototype-web'
 
 local:
 	bash scripts/init-env.sh
@@ -51,6 +53,12 @@ ios-project:
 
 ios-check: ios-project
 	xcodebuild -quiet -project clients/ios/Guphup.xcodeproj -scheme Guphup -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+
+android-check:
+	cd clients/android && ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" ./gradlew testDebugUnitTest lintDebug assembleDebug
+
+android-install:
+	cd clients/android && ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" ./gradlew -PguphupApiBaseUrl="$(GUPHUP_ANDROID_API_URL)" installDebug
 
 prototype-web:
 	cd prototype/expo && npm run web

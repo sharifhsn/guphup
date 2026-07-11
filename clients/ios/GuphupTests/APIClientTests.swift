@@ -28,6 +28,16 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(value.ranking.version, "host-quality-v1")
     }
 
+    func testBlockRequestConstruction() throws {
+        let user = DevProfile.profiles[1].id
+        let target = DevProfile.profiles[0].id
+        let client = APIClient(baseURL: URL(string: "http://127.0.0.1:8080")!, userID: user)
+        let request = try client.makeRequest("v1/users/\(target)/block", method: "PUT")
+        XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:8080/v1/users/\(target)/block")
+        XCTAssertEqual(request.httpMethod, "PUT")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Guphup-Dev-User"), user.uuidString.lowercased())
+    }
+
     func testMicRoleGating() {
         XCTAssertFalse(ParticipantRole.listener.canPublishMicrophone)
         XCTAssertTrue(ParticipantRole.host.canPublishMicrophone)

@@ -61,6 +61,11 @@ services:
     command: ["--bind", "0.0.0.0", "--keys", "${LIVEKIT_API_KEY:?Run bash scripts/init-env.sh first}: ${LIVEKIT_API_SECRET:?Run bash scripts/init-env.sh first}"]
     environment:
       NODE_IP: ${LIVEKIT_NODE_IP:-}
+      LIVEKIT_CONFIG: |
+        webhook:
+          api_key: ${LIVEKIT_API_KEY:?Run bash scripts/init-env.sh first}
+          urls:
+            - http://api:8080/v1/webhooks/livekit
     ports:
       - "${LIVEKIT_BIND_ADDRESS:-127.0.0.1}:7880:7880"
       - "${LIVEKIT_BIND_ADDRESS:-127.0.0.1}:7881:7881"

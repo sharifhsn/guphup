@@ -310,6 +310,46 @@
         }
       }
     },
+    "/v1/calls/{id}/participation": {
+      "get": {
+        "tags": [],
+        "summary": "Return the caller's most recent durable audience session for a call.",
+        "operationId": "get_participation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/calls/{id}/presence": {
       "post": {
         "tags": [],
@@ -545,6 +585,177 @@
           }
         }
       }
+    },
+    "/v1/hosts/{id}/sponsorship-value": {
+      "get": {
+        "tags": [],
+        "summary": "Estimate a host's sponsorship CPM from verified audience quality and loyalty.",
+        "operationId": "get_sponsorship_value",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SponsorshipValueEstimate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{id}/block": {
+      "put": {
+        "tags": [],
+        "summary": "Block a user bidirectionally for discovery and call access.",
+        "operationId": "block_user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [],
+        "summary": "Remove the caller's block of another user.",
+        "operationId": "unblock_user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/livekit": {
+      "post": {
+        "tags": [
+          "crate::webhooks"
+        ],
+        "summary": "Verify and idempotently reconcile a raw LiveKit provider webhook.",
+        "operationId": "receive_livekit_webhook",
+        "requestBody": {
+          "content": {
+            "application/webhook+json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Verified event reconciled or already processed"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
     }
   },
   "components": {
@@ -764,6 +975,52 @@
           "listener"
         ]
       },
+      "ParticipationStatus": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "active",
+          "joined_at",
+          "reconnect_count"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "left_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reconnect_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "verification_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "QualityScore": {
         "type": "object",
         "required": [
@@ -847,6 +1104,113 @@
           },
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "SponsorshipComponents": {
+        "type": "object",
+        "required": [
+          "base_cpm_minor",
+          "quality_premium_minor",
+          "attention_premium_minor",
+          "loyalty_premium_minor",
+          "scale_premium_minor",
+          "trust_penalty_minor",
+          "estimated_cpm_minor"
+        ],
+        "properties": {
+          "attention_premium_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "base_cpm_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimated_cpm_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "loyalty_premium_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quality_premium_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scale_premium_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "trust_penalty_minor": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SponsorshipValueEstimate": {
+        "type": "object",
+        "required": [
+          "host_id",
+          "formula_version",
+          "measurement_status",
+          "billable",
+          "currency",
+          "verified_unique_listeners",
+          "verified_listener_sessions",
+          "average_retention",
+          "repeat_listener_rate",
+          "open_inventory_slots",
+          "quality",
+          "components",
+          "disclaimer"
+        ],
+        "properties": {
+          "average_retention": {
+            "type": "number",
+            "format": "double"
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "components": {
+            "$ref": "#/components/schemas/SponsorshipComponents"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "formula_version": {
+            "type": "string"
+          },
+          "host_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "measurement_status": {
+            "type": "string"
+          },
+          "open_inventory_slots": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityScore"
+          },
+          "repeat_listener_rate": {
+            "type": "number",
+            "format": "double"
+          },
+          "verified_listener_sessions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "verified_unique_listeners": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
