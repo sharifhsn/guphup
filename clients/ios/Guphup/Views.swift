@@ -1,32 +1,61 @@
 import SwiftUI
 
-private let accent = Color(red: 0.39, green: 0.24, blue: 0.95)
+private let accent = Color(red: 0.08, green: 0.27, blue: 0.38)
+private let canvas = Color(red: 0.96, green: 0.95, blue: 0.91)
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @State private var showingCreate = false
     @State private var showingPrivateAccess = false
     @State private var showingSettings = false
+    @State private var selectedDay = Calendar.current.startOfDay(for: Date())
+
+    private var visibleCalls: [Call] {
+        model.calls.filter { call in
+            if call.state == .live { return true }
+            guard let scheduledAt = call.scheduledAt else { return false }
+            return Calendar.current.isDate(scheduledAt, inSameDayAs: selectedDay)
+        }
+    }
 
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            Group {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    primaryActions
+                    weekCalendar
+                    scheduleHeader
+                    Group {
                 if model.isLoading && model.calls.isEmpty {
                     ProgressView("Finding conversations…")
+                        .frame(maxWidth: .infinity, minHeight: 180)
                 } else if model.calls.isEmpty {
                     ContentUnavailableView(
                         "No calls yet",
                         systemImage: "waveform",
-                        description: Text("Start one, open a private call, or retry when the API is running.")
+                        description: Text("Host the first conversation or refresh when the API is running.")
+                    )
+                } else if visibleCalls.isEmpty {
+                    ContentUnavailableView(
+                        "Nothing scheduled",
+                        systemImage: "calendar",
+                        description: Text("Choose another day or host a conversation.")
                     )
                 } else {
-                    List(model.calls) { call in
-                        NavigationLink(value: call) { CallRow(call: call) }
+                    LazyVStack(spacing: 12) {
+                        ForEach(visibleCalls) { call in
+                            NavigationLink(value: call) { CallRow(call: call) }
+                                .buttonStyle(.plain)
+                        }
                     }
-                    .listStyle(.plain)
                 }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
             }
+            .background(canvas.ignoresSafeArea())
             .navigationTitle("Guphup")
             .navigationDestination(for: Call.self) { CallDetailView(call: $0) }
             .toolbar {
@@ -41,16 +70,10 @@ struct RootView: View {
                     }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { showingPrivateAccess = true } label: {
-                        Image(systemName: "lock.open")
-                    }
-                    .accessibilityLabel("Open private call")
-                    Button { showingCreate = true } label: {
-                        Image(systemName: "plus.circle.fill")
-                    }
-                    .accessibilityLabel("Create call")
+                    Button { Task { await model.loadCalls() } } label: { Image(systemName: "arrow.clockwise") }
+                        .accessibilityLabel("Refresh schedule")
                     Button { showingSettings = true } label: {
-                        Image(systemName: "gearshape")
+                        Image(systemName: "ellipsis")
                     }
                     .accessibilityLabel("Development settings")
                 }
@@ -79,13 +102,72 @@ struct RootView: View {
         .task { await model.loadCalls() }
         .tint(accent)
     }
+
+    private var primaryActions: some View {
+        HStack(spacing: 10) {
+            Button {
+                selectedDay = Calendar.current.startOfDay(for: Date())
+            } label: {
+                Label("View", systemImage: "headphones")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button { showingCreate = true } label: {
+                Label("Host", systemImage: "waveform")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+            }
+            .buttonStyle(.bordered)
+        }
+        .font(.headline)
+        .padding(.top, 8)
+    }
+
+    private var weekCalendar: some View {
+        let start = Calendar.current.startOfDay(for: Date())
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Schedule").font(.title2.bold())
+            HStack(spacing: 6) {
+                ForEach(0..<7, id: \.self) { offset in
+                    let date = Calendar.current.date(byAdding: .day, value: offset, to: start) ?? start
+                    let selected = Calendar.current.isDate(date, inSameDayAs: selectedDay)
+                    Button { selectedDay = date } label: {
+                        VStack(spacing: 5) {
+                            Text(date.formatted(.dateTime.weekday(.narrow)))
+                                .font(.caption.weight(.semibold))
+                            Text(date.formatted(.dateTime.day()))
+                                .font(.body.weight(.semibold))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .foregroundStyle(selected ? Color.white : Color.primary)
+                        .background(selected ? accent : Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
+                }
+            }
+        }
+    }
+
+    private var scheduleHeader: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(selectedDay.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                .font(.headline)
+            Spacer()
+            Button("Have a code?") { showingPrivateAccess = true }
+                .font(.subheadline.weight(.semibold))
+        }
+    }
 }
 
 struct CallRow: View {
     let call: Call
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(call.state.rawValue.uppercased())
                     .font(.caption.bold())
@@ -96,13 +178,17 @@ struct CallRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Text(call.title).font(.headline)
-            Text("\(call.hostDisplayName) · quality \(call.ranking.total.formatted(.number.precision(.fractionLength(2))))")
+            Text(call.title).font(.title3.weight(.semibold))
+            Text(call.state == .live ? "On air now" : call.scheduledAt?.formatted(date: .omitted, time: .shortened) ?? "Unscheduled")
+                .font(.subheadline.weight(.medium))
+            Text("\(call.hostDisplayName) · \(call.ranking.total.formatted(.percent.precision(.fractionLength(0)))) quality")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         }
-        .padding(.vertical, 8)
+        .padding(16)
+        .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.black.opacity(0.07)))
     }
 }
 

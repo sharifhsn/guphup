@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,6 +77,11 @@ import com.guphup.app.data.CallVisibility
 import com.guphup.app.data.DevProfile
 import com.guphup.app.data.ParticipantRole
 import java.time.Instant
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,6 +101,7 @@ fun GuphupApp(model: GuphupViewModel, audioRoom: AudioRoomManager) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (ui.destination != AppDestination.LiveRoom) {
                 TopAppBar(
@@ -174,54 +182,120 @@ fun GuphupApp(model: GuphupViewModel, audioRoom: AudioRoomManager) {
 
 @Composable
 private fun HomeScreen(ui: AppUiState, model: GuphupViewModel) {
+    var selectedDay by remember { mutableStateOf(LocalDate.now()) }
+    val visibleCalls = ui.calls.filter { call ->
+        call.state == CallState.LIVE || call.scheduledLocalDate() == selectedDay
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        ProfilePicker(ui.profile, model::selectProfile)
-        Text(
-            "Audio conversations ranked by quality, loyalty, and real listening.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
-        )
+        Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Button(onClick = model::showCreate, modifier = Modifier.weight(1f)) {
-                Text("Start call")
+            Button(
+                onClick = { selectedDay = LocalDate.now() },
+                modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+                Text("View", style = MaterialTheme.typography.titleMedium)
             }
-            OutlinedButton(onClick = model::showPrivateAccess, modifier = Modifier.weight(1f)) {
-                Text("Private call")
+            OutlinedButton(
+                onClick = model::showCreate,
+                modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+                Text("Host", style = MaterialTheme.typography.titleMedium)
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(24.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = model::showSettings, modifier = Modifier.weight(1f)) {
-                Text("Settings")
-            }
-            OutlinedButton(onClick = model::refreshCalls, modifier = Modifier.weight(1f)) {
-                Text("Refresh")
-            }
+            Text("Schedule", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            ProfilePicker(ui.profile, model::selectProfile)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
+        WeekCalendar(selectedDay = selectedDay, onSelect = { selectedDay = it })
+        Spacer(Modifier.height(18.dp))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                selectedDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = model::showPrivateAccess) { Text("Have a code?") }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = model::refreshCalls) { Text("Refresh") }
+            TextButton(onClick = model::showSettings) { Text("Settings") }
+        }
         if (ui.calls.isEmpty() && !ui.loading) {
             EmptyState()
+        } else if (visibleCalls.isEmpty() && !ui.loading) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 44.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("Nothing scheduled", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Choose another day or host a conversation.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         } else {
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(ui.calls, key = { it.id }) { call ->
+                items(visibleCalls, key = { it.id }) { call ->
                     CallCard(call = call, onClick = { model.showCall(call) })
                 }
                 item { Spacer(Modifier.height(24.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekCalendar(selectedDay: LocalDate, onSelect: (LocalDate) -> Unit) {
+    val today = LocalDate.now()
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        repeat(7) { offset ->
+            val day = today.plusDays(offset.toLong())
+            val selected = day == selectedDay
+            Column(
+                modifier = Modifier
+                    .width(48.dp)
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(10.dp),
+                    )
+                    .border(
+                        1.dp,
+                        if (selected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.08f),
+                        RoundedCornerShape(10.dp),
+                    )
+                    .clickable { onSelect(day) }
+                    .padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    day.format(DateTimeFormatter.ofPattern("EEEEE")),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    day.dayOfMonth.toString(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }
@@ -254,7 +328,9 @@ private fun CallCard(call: Call, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -271,12 +347,18 @@ private fun CallCard(call: Call, onClick: () -> Unit) {
             }
             Text(
                 call.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 8.dp),
             )
             Text(
-                "${hostName(call.hostId)} · quality ${"%.2f".format(call.ranking.total)}",
+                call.scheduledTimeLabel(),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                "${hostName(call.hostId)} · ${(call.ranking.total * 100).roundToInt()}% quality",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -284,6 +366,24 @@ private fun CallCard(call: Call, onClick: () -> Unit) {
         }
     }
 }
+
+private fun parseScheduledInstant(value: String): Instant? =
+    runCatching { Instant.parse(value) }.getOrElse {
+        runCatching { OffsetDateTime.parse(value).toInstant() }.getOrNull()
+    }
+
+private fun Call.scheduledLocalDate(): LocalDate? = scheduledAt
+    ?.let(::parseScheduledInstant)
+    ?.atZone(ZoneId.systemDefault())
+    ?.toLocalDate()
+
+private fun Call.scheduledTimeLabel(): String = if (state == CallState.LIVE) {
+    "On air now"
+} else scheduledAt?.let {
+    parseScheduledInstant(it)
+        ?.atZone(ZoneId.systemDefault())
+        ?.format(DateTimeFormatter.ofPattern("h:mm a"))
+} ?: "Unscheduled"
 
 @Composable
 private fun CallDetailScreen(ui: AppUiState, call: Call, model: GuphupViewModel) {
@@ -686,7 +786,7 @@ private fun LiveRoomScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(GuphupNavy)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(24.dp),
@@ -750,7 +850,7 @@ private fun Waveform() {
                 modifier = Modifier
                     .width(12.dp)
                     .height(height.dp)
-                    .background(GuphupAmber, RoundedCornerShape(20.dp)),
+                    .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(20.dp)),
             )
         }
     }

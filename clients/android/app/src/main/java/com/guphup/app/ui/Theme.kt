@@ -1,29 +1,27 @@
 package com.guphup.app.ui
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val GuphupAmber = Color(0xFFFFB648)
-val GuphupNavy = Color(0xFF071322)
-val GuphupSurface = Color(0xFF102A43)
-val GuphupSurfaceRaised = Color(0xFF173A59)
-val GuphupCream = Color(0xFFFFF7E7)
-val GuphupMuted = Color(0xFFB8C7D9)
+val GuphupInk = Color(0xFF153B4D)
+val GuphupCanvas = Color(0xFFF5F2E9)
+val GuphupSurface = Color(0xFFFFFEFA)
+val GuphupMuted = Color(0xFF65747B)
 
-private val GuphupColors = darkColorScheme(
-    primary = GuphupAmber,
-    onPrimary = GuphupNavy,
-    secondary = Color(0xFF7DD3FC),
-    onSecondary = GuphupNavy,
-    background = GuphupNavy,
-    onBackground = GuphupCream,
+private val GuphupColors = lightColorScheme(
+    primary = GuphupInk,
+    onPrimary = Color.White,
+    secondary = Color(0xFFB85C45),
+    onSecondary = Color.White,
+    background = GuphupCanvas,
+    onBackground = Color(0xFF172126),
     surface = GuphupSurface,
-    onSurface = GuphupCream,
-    surfaceVariant = GuphupSurfaceRaised,
+    onSurface = Color(0xFF172126),
+    surfaceVariant = Color(0xFFE9E5DA),
     onSurfaceVariant = GuphupMuted,
-    error = Color(0xFFFF8A80),
+    error = Color(0xFFB3261E),
 )
 
 @Composable
