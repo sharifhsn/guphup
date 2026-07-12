@@ -320,9 +320,13 @@ note "Android API ${device_sdk}; supported ABI ${abi}"
 if [[ "${api_scheme}" == "http" ]]; then
   if adb_device shell "toybox nc --help" >/dev/null 2>&1; then
     device_health="$(adb_device shell "printf 'GET /health/live HTTP/1.0\\r\\nHost: ${api_host}\\r\\nConnection: close\\r\\n\\r\\n' | toybox nc -w 5 ${api_host} ${api_port}" 2>/dev/null | tr -d '\r' || true)"
-    [[ "${device_health}" == *"200"* && "${device_health}" == *'"status":"ok"'* ]] \
-      || die "the Galaxy cannot reach ${api_host}:${api_port}; put it on the same Wi-Fi and allow LAN access"
-    note "Galaxy can reach the LAN API before installation."
+    if [[ "${device_health}" == *"200"* && "${device_health}" == *'"status":"ok"'* ]]; then
+      note "Galaxy can reach the LAN API before installation."
+    elif adb_device shell "toybox nc -z -w 5 ${api_host} ${api_port}" >/dev/null 2>&1; then
+      warn "device netcat did not return the HTTP body; TCP reachability passed and the post-launch seeded-call check will prove the API response"
+    else
+      die "the Galaxy cannot reach ${api_host}:${api_port}; put it on the same Wi-Fi and allow LAN access"
+    fi
   else
     warn "device netcat is unavailable; the post-launch seeded-call check will prove LAN reachability instead"
   fi
