@@ -13,22 +13,21 @@ export ANDROID_SDK_ROOT=/opt/homebrew/share/android-commandlinetools
 
 As of 2026-07-11, all ten JVM tests, lint, debug assembly, release compilation/minification, APK signature verification, and an Android 16 emulator launch pass. The emulator exercised create/detail and reached a real LiveKit `Connected` host room. Android Emulator 36.6.11 itself hangs in QEMU when virtual microphone capture starts on this Mac, so microphone publication and Samsung audio routing remain physical-Galaxy checks.
 
-The emulator build defaults to `http://10.0.2.2:8080`. For a physical Galaxy on the same trusted LAN as the Mac:
+The emulator build defaults to `http://10.0.2.2:8080`. For the shortest physical-phone handoff, prepare the build and services before connecting the Galaxy:
 
 ```bash
-adb devices -l
-./gradlew -PguphupApiBaseUrl=http://192.168.68.72:8080 installDebug
-adb shell am force-stop com.guphup.app
-adb shell monkey -p com.guphup.app -c android.intent.category.LAUNCHER 1
+make galaxy-preflight
 ```
 
-Refresh the Mac address with `ipconfig getifaddr en0` when the LAN changes. The app also persists an endpoint override under Development settings.
+Then double-click `Install Guphup on Galaxy.command` at the repository root, or run `make galaxy-install`. It waits for the phone only after tests, lint, signing verification, and APK assembly finish. It refuses emulators, checks Android/ABI compatibility, installs and starts the app, proves the seeded home screen loaded over the LAN, scans launch logs for crashes/ANRs, and leaves microphone permission untouched. The generated APK is copied to `dist/Guphup-Shams.apk` for direct sideloading.
+
+Set `GUPHUP_ANDROID_API_URL=http://<mac-lan-ip>:8080` only to override auto-detection. The app also persists an endpoint override under Development settings.
 
 ## Galaxy setup
 
-1. Enable Developer options by tapping Build number seven times, enable USB debugging, connect the phone, and accept the Mac's RSA fingerprint on the phone.
+1. Enable Developer options by tapping Build number seven times and enable USB debugging.
 2. Keep the Galaxy and Mac on the same LAN. The local backend must opt into LAN binds as described in `docs/HANDOFF.md`.
-3. Install the debug APK with the command above. Android will request microphone permission only when a server-authorized host, co-host, or speaker enables the microphone; listener roles never request or publish.
+3. Run the installer above, connect and unlock the phone when prompted, and accept the Mac's RSA fingerprint. Android will request microphone permission only when a server-authorized host, co-host, or speaker enables the microphone; listener roles never request or publish.
 
 The merged APK deliberately removes LiveKit's optional camera, screen-capture service, and media-projection permissions. Guphup is audio-only.
 

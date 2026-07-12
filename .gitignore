@@ -31,6 +31,7 @@ clients/android/.idea/
 clients/android/local.properties
 clients/android/**/build/
 clients/android/**/*.iml
+dist/
 
 # Local infrastructure state
 infrastructure/.data/

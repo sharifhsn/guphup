@@ -4,10 +4,10 @@ COMPOSE := docker compose --env-file .env -f infrastructure/compose.yaml
 ANDROID_SDK_ROOT ?= /opt/homebrew/share/android-commandlinetools
 GUPHUP_ANDROID_API_URL ?= http://10.0.2.2:8080
 
-.PHONY: help local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check android-check android-install prototype-web
+.PHONY: help local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check android-check android-install galaxy-preflight galaxy-install prototype-web
 
 help:
-	@printf '%s\n' 'local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check android-check android-install prototype-web'
+	@printf '%s\n' 'local bootstrap infra-up infra-down migrate dev test check contract-check media-smoke ios-project ios-check android-check android-install galaxy-preflight galaxy-install prototype-web'
 
 local:
 	bash scripts/init-env.sh
@@ -59,6 +59,12 @@ android-check:
 
 android-install:
 	cd clients/android && ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" ./gradlew -PguphupApiBaseUrl="$(GUPHUP_ANDROID_API_URL)" installDebug
+
+galaxy-preflight:
+	ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" bash scripts/android-device-smoke.sh --preflight
+
+galaxy-install:
+	ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" bash scripts/android-device-smoke.sh
 
 prototype-web:
 	cd prototype/expo && npm run web

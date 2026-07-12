@@ -28,6 +28,7 @@ Status date: 2026-07-11
 - The preserved Expo reference still passes TypeScript, web export, and Expo Doctor from `prototype/expo/`.
 - The Android project pins Gradle 9.4.1, AGP 9.2.0, Kotlin 2.3.21, Compose BOM `2026.06.00`, SDK 36 and LiveKit Android 2.25.3. Ten JVM tests pass, Android lint passes, debug and minified release APKs assemble, and the LAN-configured debug APK verifies under APK Signature Scheme v2 with min SDK 26/target SDK 36. The merged audio-only manifest contains microphone/network/audio-routing permissions but strips LiveKit's unused camera and media-projection declarations.
 - The signed debug APK installed and launched on an Android 16/Pixel 8 emulator against `http://192.168.68.72:8080`. Visual QA exercised home, call creation, quality detail, host join, the just-in-time microphone prompt, and a real LiveKit `Connected` host room. Enabling emulated microphone capture exposed an Android Emulator 36.6.11 QEMU/gfxstream hang and host-process SIGSEGV under both hardware and software rendering; no AndroidRuntime app crash was observed. Real microphone publication remains a physical-Galaxy gate.
+- `make galaxy-preflight` now starts/verifies the LAN stack, runs Android unit tests and lint, assembles and verifies the signed LAN APK, and writes `dist/Guphup-Shams.apk` before the phone is connected. `make galaxy-install` and the double-clickable `Install Guphup on Galaxy.command` then wait for one authorized physical device, reject emulators/incompatible devices, install and launch Guphup, prove seeded API data is visible, inspect logs for a crash/ANR, and verify microphone permission was not changed. The no-device failure path and a simulated physical Samsung success path pass; the real Galaxy run remains pending.
 
 ## What is intentionally not production-ready
 
@@ -45,12 +46,12 @@ Status date: 2026-07-11
 
 ## Physical mobile status and second-device path
 
-Guphup is installed and running on the connected iPhone 17 Pro. Xcode team selection, Developer Mode, device registration, certificate creation, signing, installation, launch, and LAN API reachability are complete. The Android SDK and build are complete and a Galaxy-ready debug APK embeds the current LAN endpoint, but no Android device is currently visible to `adb`, so its physical install and the two-phone audio milestone are not complete.
+Guphup is installed and running on the connected iPhone 17 Pro. Xcode team selection, Developer Mode, device registration, certificate creation, signing, installation, launch, and LAN API reachability are complete. The Android SDK, guarded installer, and Galaxy-ready APK are complete, but no Android device is currently visible to `adb`, so its physical install and the two-phone audio milestone are not complete.
 
-1. On the Galaxy, enable Developer options by tapping Build number seven times, enable USB debugging, connect and unlock it, then accept this Mac's RSA fingerprint. Confirm it appears under `adb devices -l`. A second provisioned iPhone remains an alternative.
+1. Before connecting the phone, run `make galaxy-preflight`. On the Galaxy, enable Developer options by tapping Build number seven times and enable USB debugging.
 2. Put both phones and the Mac on the same LAN. The Mac address observed during this handoff was `192.168.68.72`; refresh it with `ipconfig getifaddr en0` if the network changes.
 3. Keep `.env` configured with `API_BIND_ADDRESS=0.0.0.0`, `LIVEKIT_BIND_ADDRESS=0.0.0.0`, `LIVEKIT_NODE_IP=<mac-lan-ip>`, `LIVEKIT_URL=ws://<mac-lan-ip>:7880`, and `GUPHUP_PUBLIC_BASE_URL=http://<mac-lan-ip>:8080`, then run `make local`.
-4. Build iOS with `GUPHUP_API_BASE_URL=http://<mac-lan-ip>:8080`. Install Android with `GUPHUP_ANDROID_API_URL=http://<mac-lan-ip>:8080 make android-install`; both clients persist an endpoint override in settings.
+4. Double-click `Install Guphup on Galaxy.command` (or run `make galaxy-install`), connect and unlock the Galaxy when prompted, then accept this Mac's RSA fingerprint. The installer reports when it is safe to unplug. Build iOS with `GUPHUP_API_BASE_URL=http://<mac-lan-ip>:8080`; both clients persist an endpoint override in settings.
 5. Select Host Alice on one device and Listener Bob on the other, then test both iPhone-host/Galaxy-listener and Galaxy-host/iPhone-listener directions. For a private smoke, Alice shares the displayed call ID plus access code or one-use invite.
 
 Local HTTP/WS is deliberately limited to same-LAN development. A production-quality device test should instead use an approved HTTPS API endpoint and LiveKit Cloud `wss://` credentials.
@@ -62,7 +63,8 @@ make local
 make check
 make ios-check
 make android-check
-GUPHUP_ANDROID_API_URL=http://192.168.68.72:8080 make android-install
+make galaxy-preflight
+make galaxy-install
 make media-smoke
 ```
 

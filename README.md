@@ -27,17 +27,19 @@ make ios-project
 open clients/ios/Guphup.xcodeproj
 ```
 
-Build the native Android client with:
+Build and verify the native Android client with:
 
 ```bash
 make android-check
 ```
 
-For a physical Galaxy on the same LAN, pass the Mac's current LAN API URL and follow [the Android device instructions](clients/android/README.md):
+Prepare everything before Shams's Galaxy is connected:
 
 ```bash
-GUPHUP_ANDROID_API_URL=http://192.168.68.72:8080 make android-install
+make galaxy-preflight
 ```
+
+Then double-click `Install Guphup on Galaxy.command`, or run `make galaxy-install`. The installer auto-detects the Mac's LAN address, builds and verifies the signed APK, waits for one authorized physical phone, installs and launches Guphup, proves seeded calls loaded from the API, checks for crashes, and confirms it did not silently grant microphone permission. It also creates `dist/Guphup-Shams.apk`. See [the Android device instructions](clients/android/README.md) for the one-time USB-debugging setup.
 
 Run the backend, contract and database checks with:
 
