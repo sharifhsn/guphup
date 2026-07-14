@@ -567,7 +567,7 @@ struct DeveloperSettingsView: View {
                 } header: {
                     Text("Backend")
                 } footer: {
-                    Text("The simulator uses 127.0.0.1. A physical iPhone needs this Mac’s LAN URL or the deployed HTTPS API.")
+                    Text("The simulator uses 127.0.0.1. A physical iPhone needs the development machine’s LAN URL or a trusted HTTPS API.")
                 }
             }
             .navigationTitle("Development")

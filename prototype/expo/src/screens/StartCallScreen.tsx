@@ -45,7 +45,7 @@ export function StartCallScreen({ onBack, onCreate, onProfile }: Props) {
       id: `call-${Date.now()}`,
       title: title.trim(),
       description: description.trim() || 'A live conversation hosted on GupHup.',
-      host: 'Shams Haason',
+      host: 'Host Alice',
       hostInitials: 'SH',
       hostRole: 'Call host',
       verified: true,
@@ -214,7 +214,7 @@ export function StartCallScreen({ onBack, onCreate, onProfile }: Props) {
                 <Text style={styles.previewAvatarText}>SH</Text>
               </View>
               <View>
-                <Text style={styles.previewHostName}>Shams Haason</Text>
+                <Text style={styles.previewHostName}>Host Alice</Text>
                 <Text style={styles.previewHostMeta}>Verified host · {category}</Text>
               </View>
             </View>

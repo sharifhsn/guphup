@@ -16,7 +16,7 @@ export const liveCalls: Call[] = [
     title: 'Can Human Relationships Survive AI Sales?',
     description:
       'Senior sales leaders debate where artificial intelligence genuinely helps—and where trust, judgment and human relationships still win.',
-    host: 'Shams Haason',
+    host: 'Host Alice',
     hostInitials: 'SH',
     hostRole: 'Enterprise Sales Leader',
     verified: true,

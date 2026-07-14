@@ -761,7 +761,7 @@ private fun SettingsScreen(ui: AppUiState, model: GuphupViewModel) {
         )
         Button(onClick = { model.saveBaseUrl(baseUrl) }) { Text("Save endpoint") }
         Text(
-            "Emulator default: http://10.0.2.2:8080. A Galaxy phone needs this Mac’s LAN URL. " +
+            "Emulator default: http://10.0.2.2:8080. A physical phone needs the development machine’s LAN URL. " +
                 "This UUID-header identity is debug-only and must not be used for an internet deployment.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

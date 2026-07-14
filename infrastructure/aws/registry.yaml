@@ -1,0 +1,48 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Guphup staging container registry
+
+Parameters:
+  RepositoryName:
+    Type: String
+    Default: guphup-staging-api
+    AllowedPattern: "[a-z0-9]+(?:[._/-][a-z0-9]+)*"
+  EnvironmentName:
+    Type: String
+    Default: staging
+    AllowedPattern: "[a-z0-9-]+"
+
+Resources:
+  Repository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RepositoryName: !Ref RepositoryName
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      ImageTagMutability: IMMUTABLE
+      EncryptionConfiguration:
+        EncryptionType: AES256
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {
+            "rules": [{
+              "rulePriority": 1,
+              "description": "Retain the 20 newest staging images",
+              "selection": {
+                "tagStatus": "any",
+                "countType": "imageCountMoreThan",
+                "countNumber": 20
+              },
+              "action": {"type": "expire"}
+            }]
+          }
+      Tags:
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+Outputs:
+  RepositoryUri:
+    Value: !GetAtt Repository.RepositoryUri

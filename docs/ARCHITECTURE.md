@@ -87,7 +87,7 @@ Campaigns target categories and brand-safety tiers. Hosts expose finite sponsors
 - LiveKit Android is the only real-time media client; the app accepts only the URL, token, room and role returned by the control plane.
 - Listener roles never request microphone permission and cannot publish. Host/co-host/speaker roles request `RECORD_AUDIO` only when the user enables the microphone.
 - The Compose UI exposes connecting, connected, reconnecting and ended states and keeps the audio-room owner in the retained ViewModel so Activity recreation does not split UI state from the active room.
-- Same-LAN HTTP is enabled only in the debug manifest path. Physical-device builds must embed the Mac's LAN URL; release topology requires HTTPS/WSS.
+- Same-LAN HTTP is enabled only in the debug manifest path. Physical-device builds must embed the development machine's LAN URL; release topology requires HTTPS/WSS.
 - Unused camera, screen-capture service and media-projection permissions inherited from the general LiveKit SDK are removed during manifest merge; Guphup requests only microphone access at runtime.
 - This first Android slice targets the foreground hosting/listening loop. Background microphone service behavior, Samsung battery-management behavior, Bluetooth/headset routing and interruption tests remain physical-device gates.
 

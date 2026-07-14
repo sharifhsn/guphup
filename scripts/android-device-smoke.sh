@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 android_root="${repo_root}/clients/android"
 apk_path="${android_root}/app/build/outputs/apk/debug/app-debug.apk"
-dist_path="${repo_root}/dist/Guphup-Shams.apk"
+dist_path="${repo_root}/dist/Guphup-Android.apk"
 package_name="com.guphup.app"
 remote_ui="/sdcard/guphup-device-smoke.xml"
 android_sdk_root="${ANDROID_SDK_ROOT:-/opt/homebrew/share/android-commandlinetools}"
@@ -146,14 +146,14 @@ wait_for_physical_device() {
       line_count="$(printf '%s\n' "${lines}" | awk 'NF > 0 { count += 1 } END { print count + 0 }')"
       if [[ "${line_count}" -eq 0 ]]; then
         if [[ "${last_message}" != "missing" ]]; then
-          note "Plug in the unlocked Galaxy with USB debugging enabled."
+          note "Plug in the unlocked Android phone with USB debugging enabled."
           last_message="missing"
         fi
         sleep 1
         continue
       fi
       if [[ "${line_count}" -gt 1 ]]; then
-        die "multiple adb devices are attached; set GUPHUP_ANDROID_SERIAL to Shams's phone"
+        die "multiple adb devices are attached; set GUPHUP_ANDROID_SERIAL to the target phone"
       fi
       line="${lines}"
     fi
@@ -163,7 +163,7 @@ wait_for_physical_device() {
     case "${state}" in
       unauthorized)
         if [[ "${last_message}" != "unauthorized" ]]; then
-          note "Unlock the Galaxy and tap Allow on the USB debugging fingerprint prompt."
+          note "Unlock the phone and tap Allow on the USB debugging fingerprint prompt."
           last_message="unauthorized"
         fi
         sleep 1
@@ -171,7 +171,7 @@ wait_for_physical_device() {
         ;;
       offline)
         if [[ "${last_message}" != "offline" ]]; then
-          note "The Galaxy is offline in adb; reconnect the USB cable and keep it unlocked."
+          note "The Android phone is offline in adb; reconnect the USB cable and keep it unlocked."
           last_message="offline"
         fi
         sleep 1
@@ -181,7 +181,7 @@ wait_for_physical_device() {
       *) die "unexpected adb state for ${serial}: ${state}" ;;
     esac
 
-    [[ "${serial}" != emulator-* ]] || die "refusing emulator serial ${serial}; attach Shams's physical Galaxy"
+    [[ "${serial}" != emulator-* ]] || die "refusing emulator serial ${serial}; attach a physical Android phone"
     selected_serial="${serial}"
     qemu="$(adb_device shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r' || true)"
     [[ "${qemu}" != "1" ]] || die "refusing a virtual Android device"
@@ -193,7 +193,7 @@ wait_for_physical_device() {
     note "Authorized physical device: ${manufacturer} ${model} (${serial})"
     return 0
   done
-  die "no authorized physical Galaxy appeared within ${wait_seconds} seconds"
+  die "no authorized physical Android phone appeared within ${wait_seconds} seconds"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -244,12 +244,26 @@ if [[ "${health_live}" != *'"status":"ok"'* || "${health_ready}" != *'"status":"
     die "the explicitly configured API is not ready at ${api_url}"
   fi
   note "Local API is not ready; starting PostgreSQL, LiveKit, migrations, seed data, and API."
-  (cd "${repo_root}" && make local)
+  (
+    cd "${repo_root}"
+    API_BIND_ADDRESS=0.0.0.0 \
+    LIVEKIT_BIND_ADDRESS=0.0.0.0 \
+    LIVEKIT_NODE_IP="${api_host}" \
+    LIVEKIT_URL="ws://${api_host}:7880" \
+    GUPHUP_PUBLIC_BASE_URL="${api_url}" \
+      make local
+  )
   health_ready="$(curl --fail --silent --show-error --max-time 10 "${api_url}/health/ready")"
 fi
 [[ "${health_ready}" == *'"status":"ready"'* ]] || die "API readiness failed at ${api_url}"
 
-livekit_url="${GUPHUP_ANDROID_LIVEKIT_URL:-$(env_value LIVEKIT_URL "${repo_root}/.env")}"
+if [[ -n "${GUPHUP_ANDROID_LIVEKIT_URL:-}" ]]; then
+  livekit_url="${GUPHUP_ANDROID_LIVEKIT_URL}"
+elif [[ "${api_url_was_explicit}" == false ]]; then
+  livekit_url="ws://${api_host}:7880"
+else
+  livekit_url="$(env_value LIVEKIT_URL "${repo_root}/.env")"
+fi
 livekit_url="${livekit_url#\"}"
 livekit_url="${livekit_url%\"}"
 if [[ -z "${livekit_url}" ]]; then
@@ -293,11 +307,11 @@ note "Source commit: $(git -C "${repo_root}" rev-parse --short HEAD)"
 
 if [[ "${preflight_only}" == true ]]; then
   phase "Preflight complete"
-  note "The APK and local services are ready. Run make galaxy-install when the phone is available."
+  note "The APK and local services are ready. Run make android-device-install when the phone is available."
   exit 0
 fi
 
-phase "Connect Shams's Galaxy"
+phase "Connect the Android phone"
 "${adb_bin}" start-server >/dev/null
 wait_for_physical_device
 trap 'adb_device shell rm -f "${remote_ui}" >/dev/null 2>&1 || true' EXIT
@@ -321,11 +335,11 @@ if [[ "${api_scheme}" == "http" ]]; then
   if adb_device shell "toybox nc --help" >/dev/null 2>&1; then
     device_health="$(adb_device shell "printf 'GET /health/live HTTP/1.0\\r\\nHost: ${api_host}\\r\\nConnection: close\\r\\n\\r\\n' | toybox nc -w 5 ${api_host} ${api_port}" 2>/dev/null | tr -d '\r' || true)"
     if [[ "${device_health}" == *"200"* && "${device_health}" == *'"status":"ok"'* ]]; then
-      note "Galaxy can reach the LAN API before installation."
+      note "Android phone can reach the LAN API before installation."
     elif adb_device shell "toybox nc -z -w 5 ${api_host} ${api_port}" >/dev/null 2>&1; then
       warn "device netcat did not return the HTTP body; TCP reachability passed and the post-launch seeded-call check will prove the API response"
     else
-      die "the Galaxy cannot reach ${api_host}:${api_port}; put it on the same Wi-Fi and allow LAN access"
+      die "the Android phone cannot reach ${api_host}:${api_port}; put it on the same Wi-Fi and allow LAN access"
     fi
   else
     warn "device netcat is unavailable; the post-launch seeded-call check will prove LAN reachability instead"
@@ -384,8 +398,8 @@ permission_after="$(permission_state)"
 [[ "${permission_after}" == "${permission_before}" ]] \
   || die "microphone permission changed unexpectedly during non-audio launch"
 
-phase "Galaxy installation complete"
+phase "Android installation complete"
 note "Guphup is installed and running as process ${pid}."
 note "The phone loaded seeded calls from ${api_url}."
-note "Microphone permission remains ${permission_after}; Shams must approve it in-app when hosting."
+note "Microphone permission remains ${permission_after}; the user must approve it in-app when hosting."
 note "It is safe to unplug the USB cable."

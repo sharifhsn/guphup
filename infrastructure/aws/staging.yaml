@@ -1,0 +1,370 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Single-instance Guphup staging API, PostgreSQL, LiveKit, and observability
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: Immutable ARM64 ECR image URI including @sha256 digest
+    AllowedPattern: ".+@sha256:[a-f0-9]{64}"
+  RepositoryName:
+    Type: String
+    Default: guphup-staging-api
+    AllowedPattern: "[a-z0-9]+(?:[._/-][a-z0-9]+)*"
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Public ARM64-capable subnet with an internet-gateway route
+  EnvironmentName:
+    Type: String
+    Default: staging
+    AllowedPattern: "[a-z0-9-]+"
+  UnsafeDevAuthAcknowledgement:
+    Type: String
+    Description: Required acknowledgement that development identity headers are publicly reachable
+    AllowedValues: [I_UNDERSTAND_DEV_AUTH_IS_PUBLIC]
+  InstanceType:
+    Type: String
+    Default: t4g.medium
+    AllowedValues: [t4g.small, t4g.medium, t4g.large, c7g.large]
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+
+Rules:
+  DevAuthMustBeAcknowledged:
+    Assertions:
+      - Assert: !Equals
+          - !Ref UnsafeDevAuthAcknowledgement
+          - I_UNDERSTAND_DEV_AUTH_IS_PUBLIC
+        AssertDescription: Explicitly acknowledge the public development-auth boundary
+
+Resources:
+  DatabasePassword:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Generated PostgreSQL password for Guphup staging
+      GenerateSecretString:
+        PasswordLength: 40
+        ExcludePunctuation: true
+      Tags:
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  LiveKitSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Generated LiveKit signing secret for Guphup staging
+      GenerateSecretString:
+        PasswordLength: 48
+        ExcludePunctuation: true
+      Tags:
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /guphup/${AWS::StackName}
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: GuphupStagingRuntime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource:
+                  - !Ref DatabasePassword
+                  - !Ref LiveKitSecret
+              - Effect: Allow
+                Action:
+                  - ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:BatchGetImage
+                Resource: !Sub arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${RepositoryName}
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub ${LogGroup.Arn}:*
+              - Effect: Allow
+                Action: cloudformation:SignalResource
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AWS::StackName}/*
+      Tags:
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Guphup staging HTTPS and WebRTC only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: ACME certificate issuance and HTTPS redirect
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+          Description: Guphup API and LiveKit signaling
+        - IpProtocol: tcp
+          FromPort: 7881
+          ToPort: 7881
+          CidrIp: 0.0.0.0/0
+          Description: LiveKit WebRTC TCP fallback
+        - IpProtocol: udp
+          FromPort: 3478
+          ToPort: 3478
+          CidrIp: 0.0.0.0/0
+          Description: LiveKit TURN UDP
+        - IpProtocol: udp
+          FromPort: 50000
+          ToPort: 50100
+          CidrIp: 0.0.0.0/0
+          Description: LiveKit WebRTC UDP media range
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value: guphup-staging
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  ElasticIp:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: guphup-staging
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  Instance:
+    Type: AWS::EC2::Instance
+    CreationPolicy:
+      ResourceSignal:
+        Count: 1
+        Timeout: PT20M
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref SecurityGroup]
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+        HttpPutResponseHopLimit: 2
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          exec > >(tee /var/log/guphup-bootstrap.log | logger -t guphup-bootstrap -s 2>/dev/console) 2>&1
+
+          dnf install -y docker aws-cfn-bootstrap
+          systemctl enable --now docker
+          mkdir -p /opt/guphup/caddy-data /opt/guphup/postgres-data
+          chmod 700 /opt/guphup/postgres-data
+
+          PUBLIC_IP='${ElasticIp}'
+          DASHED_IP=$(printf '%s' "$PUBLIC_IP" | tr . -)
+          API_DOMAIN="api.$DASHED_IP.sslip.io"
+          LIVEKIT_DOMAIN="livekit.$DASHED_IP.sslip.io"
+          DB_PASSWORD=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id '${DatabasePassword}' --query SecretString --output text)
+          LIVEKIT_SECRET=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id '${LiveKitSecret}' --query SecretString --output text)
+
+          cat > /opt/guphup/runtime.env <<EOF
+          DB_PASSWORD=$DB_PASSWORD
+          DATABASE_URL=postgres://guphup:$DB_PASSWORD@127.0.0.1:5432/guphup
+          GUPHUP_ENV=test
+          GUPHUP_BIND=127.0.0.1:8080
+          GUPHUP_PUBLIC_BASE_URL=https://$API_DOMAIN
+          GUPHUP_DEV_AUTH=true
+          LIVEKIT_URL=wss://$LIVEKIT_DOMAIN
+          LIVEKIT_API_URL=ws://127.0.0.1:7880
+          LIVEKIT_API_KEY=guphup_stage_key
+          LIVEKIT_API_SECRET=$LIVEKIT_SECRET
+          EOF
+          chmod 600 /opt/guphup/runtime.env
+
+          cat > /opt/guphup/livekit.yaml <<EOF
+          port: 7880
+          log_level: warn
+          rtc:
+            tcp_port: 7881
+            port_range_start: 50000
+            port_range_end: 50100
+            use_external_ip: true
+          keys:
+            guphup_stage_key: $LIVEKIT_SECRET
+          webhook:
+            api_key: guphup_stage_key
+            urls:
+              - http://127.0.0.1:8080/v1/webhooks/livekit
+          turn:
+            enabled: true
+            udp_port: 3478
+          EOF
+          chmod 600 /opt/guphup/livekit.yaml
+
+          cat > /opt/guphup/Caddyfile <<EOF
+          $API_DOMAIN {
+            reverse_proxy 127.0.0.1:8080
+          }
+          $LIVEKIT_DOMAIN {
+            reverse_proxy 127.0.0.1:7880
+          }
+          EOF
+
+          cat > /opt/guphup/start.sh <<'SCRIPT'
+          #!/bin/bash
+          set -euo pipefail
+          source /opt/guphup/runtime.env
+          REGION='${AWS::Region}'
+          IMAGE='${ImageUri}'
+          LOG_GROUP='${LogGroup}'
+          POSTGRES_IMAGE='postgres@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c'
+          LIVEKIT_IMAGE='livekit/livekit-server@sha256:d913bd45455a94dd00093ad9265ab6e547ddc60ace8db5645155b9c97a2b0684'
+          CADDY_IMAGE='caddy@sha256:ae4458638da8e1a91aafffb231c5f8778e964bca650c8a8cb23a7e8ac557aa3c'
+          REGISTRY=$(printf '%s' "$IMAGE" | cut -d/ -f1)
+          aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+          docker pull "$IMAGE"
+          docker pull "$POSTGRES_IMAGE"
+          docker pull "$LIVEKIT_IMAGE"
+          docker pull "$CADDY_IMAGE"
+          docker rm -f guphup-api guphup-livekit guphup-caddy guphup-db >/dev/null 2>&1 || true
+
+          docker run -d --name guphup-db --restart unless-stopped --network host \
+            -e POSTGRES_DB=guphup -e POSTGRES_USER=guphup -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+            -v /opt/guphup/postgres-data:/var/lib/postgresql/data \
+            --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=postgres \
+            "$POSTGRES_IMAGE"
+          for attempt in $(seq 1 60); do
+            docker exec guphup-db pg_isready -U guphup -d guphup && break
+            sleep 2
+          done
+          docker exec guphup-db pg_isready -U guphup -d guphup
+
+          docker run --rm --network host --env-file /opt/guphup/runtime.env -e GUPHUP_PROCESS=migrate "$IMAGE"
+          docker run --rm --network host --env-file /opt/guphup/runtime.env -e GUPHUP_ENV=local -e GUPHUP_PROCESS=seed "$IMAGE"
+          docker run -d --name guphup-api --restart unless-stopped --network host \
+            --env-file /opt/guphup/runtime.env \
+            --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=api \
+            "$IMAGE"
+          docker run -d --name guphup-livekit --restart unless-stopped --network host \
+            -v /opt/guphup/livekit.yaml:/etc/livekit.yaml:ro \
+            --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=livekit \
+            "$LIVEKIT_IMAGE" --config /etc/livekit.yaml
+          docker run -d --name guphup-caddy --restart unless-stopped --network host \
+            -v /opt/guphup/Caddyfile:/etc/caddy/Caddyfile:ro \
+            -v /opt/guphup/caddy-data:/data \
+            --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=caddy \
+            "$CADDY_IMAGE"
+
+          for attempt in $(seq 1 90); do
+            curl -fsS http://127.0.0.1:8080/health/ready && exit 0
+            sleep 2
+          done
+          exit 1
+          SCRIPT
+          chmod 700 /opt/guphup/start.sh
+
+          cat > /etc/systemd/system/guphup.service <<'EOF'
+          [Unit]
+          Description=Guphup staging containers
+          Requires=docker.service
+          After=docker.service network-online.target
+          Wants=network-online.target
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/opt/guphup/start.sh
+          TimeoutStartSec=1200
+
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+          systemctl daemon-reload
+          systemctl enable --now guphup.service
+          /opt/aws/bin/cfn-signal --success true --stack '${AWS::StackName}' --resource Instance --region '${AWS::Region}'
+
+      Tags:
+        - Key: Name
+          Value: guphup-staging
+        - Key: Project
+          Value: Guphup
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  ElasticIpAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt ElasticIp.AllocationId
+      InstanceId: !Ref Instance
+
+Outputs:
+  InstanceId:
+    Value: !Ref Instance
+  ElasticIp:
+    Value: !Ref ElasticIp
+  ApiUrl:
+    Value: !Sub
+      - https://api.${DashedIp}.sslip.io
+      - DashedIp: !Join ["-", !Split [".", !Ref ElasticIp]]
+  LiveKitUrl:
+    Value: !Sub
+      - wss://livekit.${DashedIp}.sslip.io
+      - DashedIp: !Join ["-", !Split [".", !Ref ElasticIp]]
+  LogGroup:
+    Value: !Ref LogGroup

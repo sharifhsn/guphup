@@ -1,67 +1,63 @@
 # Guphup
 
-Guphup is an iPhone-first, audio-only live network with native iOS and Android clients: hosts start public or invite-only conversations, listeners discover and follow trusted hosts, and most participants remain listen-only. The first production milestone is a real two-person LiveKit audio path backed by a Rust control plane and PostgreSQL—not superficial platform scaffolding.
+Guphup is an audio-only live network: hosts schedule or start public/private
+conversations, invited speakers can talk, listeners discover trusted hosts, and
+most participants remain listen-only. The working vertical slice uses native
+iOS and Android clients, a Rust/Axum control plane, PostgreSQL, and self-hosted
+LiveKit.
+
+## Quick start
+
+Prerequisites are Docker Desktop or OrbStack, Rust, `uv`, OpenSSL, and Make.
+On a fresh clone:
+
+```bash
+make doctor
+make local
+curl --fail http://127.0.0.1:8080/health/ready
+```
+
+`make local` creates an ignored `.env`, generates random local media
+credentials, starts PostgreSQL and LiveKit, applies migrations, seeds Host Alice
+and Listener Bob, and starts the API.
+
+Open this folder in Codex and use the following first prompt:
+
+> Read AGENTS.md and docs/GETTING_STARTED.md. Run make doctor, then bring up and
+> verify the local stack without changing production or cloud resources.
+
+See [Getting started with Codex and mobile clients](docs/GETTING_STARTED.md) for
+complete setup, simulator, physical-phone, and two-way-audio instructions.
 
 ## Repository map
 
-- `prototype/expo/` — preserved executable UX/product reference from the original MVP
-- `backend/` — Rust/Axum control plane, PostgreSQL migrations, authorization, ranking and LiveKit token issuance
-- `clients/ios/` — native SwiftUI iPhone client
-- `clients/android/` — native Kotlin/Jetpack Compose client for Galaxy and other Android phones
+- `backend/` — Rust/Axum API, SQLx migrations, authorization, ranking,
+  sponsorship estimates, and LiveKit grants/webhooks
+- `clients/ios/` — native SwiftUI client
+- `clients/android/` — native Kotlin/Jetpack Compose client
 - `contracts/` — generated OpenAPI contract checked against the backend
-- `infrastructure/` — local Compose and an EC2/ALB-oriented deployment reference; nothing is deployed automatically
-- `docs/` — audit, architecture, implementation plan, security model and handoff
+- `infrastructure/` — local Compose and optional AWS staging reference
+- `docs/` — architecture, threat model, project status, and onboarding
+- `prototype/expo/` — preserved original UX/product reference; not the active
+  production client
 
-## Local development
-
-Prerequisites: Docker Desktop (or OrbStack) and Rust 1.96+. iOS development additionally needs Xcode 26+, XcodeGen, and an installed iOS Simulator runtime. Android development needs an accepted Android SDK installation with platform 36 and build tools 36.1.0. The local defaults contain development-only credentials and must never be reused outside local development.
-
-```bash
-make local
-```
-
-That one command creates `.env`, starts PostgreSQL, runs all migrations, seeds Host Alice and Listener Bob, starts local LiveKit, and starts the API. Then generate/open the native project:
+## Common commands
 
 ```bash
-make ios-project
-open clients/ios/Guphup.xcodeproj
+make doctor                    # verify workstation prerequisites
+make local                     # run the complete local stack
+make local-lan                 # expose local services to physical phones
+make check                     # Rust, database, Clippy, and OpenAPI checks
+make media-smoke               # real synthetic audio through local LiveKit
+make ios-check                 # unsigned generic iOS compile
+make android-check             # Android tests, lint, and APK assembly
+make android-device-preflight  # prepare a physical-phone APK
+make android-device-install    # install on one authorized Android phone
+make verify                    # all feasible local/native gates
+make infra-down                # stop local containers
 ```
 
-Build and verify the native Android client with:
-
-```bash
-make android-check
-```
-
-Prepare everything before Shams's Galaxy is connected:
-
-```bash
-make galaxy-preflight
-```
-
-Then double-click `Install Guphup on Galaxy.command`, or run `make galaxy-install`. The installer auto-detects the Mac's LAN address, builds and verifies the signed APK, waits for one authorized physical phone, installs and launches Guphup, proves seeded calls loaded from the API, checks for crashes, and confirms it did not silently grant microphone permission. It also creates `dist/Guphup-Shams.apk`. See [the Android device instructions](clients/android/README.md) for the one-time USB-debugging setup.
-
-Run the backend, contract and database checks with:
-
-```bash
-make check
-```
-
-Exercise two real API-issued LiveKit participants, synthetic microphone audio, RoomService-confirmed listener publish denial, signed webhook reconciliation, abrupt listener disconnect, reconnect, private access, provider connectivity control, room deletion, ended-call rejoin denial, and persisted end state with:
-
-```bash
-make media-smoke
-```
-
-The local smoke output deliberately reports `ended_token_replay_rejected_by_provider: false`: token revocation is a LiveKit Cloud feature, not a self-hosted LiveKit capability. Local grants expire after five minutes, the API never mints a new grant for an ended call, and a repeated host-end request cleans up any locally recreated room. Set `GUPHUP_SMOKE_EXPECT_TOKEN_REVOCATION=1` when running the same smoke against LiveKit Cloud so provider replay becomes a hard assertion.
-
-Local identities:
-
-- Host Alice: `11111111-1111-4111-8111-111111111111`
-- Listener Bob: `22222222-2222-4222-8222-222222222222`
-- Seeded private access code: `guphup-local`
-
-The Expo reference remains runnable independently:
+The archived Expo reference remains independently runnable:
 
 ```bash
 cd prototype/expo
@@ -69,8 +65,39 @@ npm ci
 npm run web
 ```
 
-## Production boundaries
+## Verified product behavior
 
-PostgreSQL is authoritative for users, calls, access, moderation and measured events. LiveKit is the media plane; the backend alone issues short-lived, room-scoped tokens and verifies signed provider webhooks. Redis is optional and non-authoritative. The read-only sponsorship-value API is a transparent, non-billable estimate from verified audience history; advertising plays, billing, and settlement remain deferred. The committed authentication implementation is deliberately local-only; do not expose it to the internet before replacing the development identity header with a real identity provider.
+- Immediate and scheduled public/private calls
+- One-use listener, speaker, and co-host invitations
+- Server-enforced listener subscribe-only media grants
+- Native iOS and Android microphone/reconnect flows
+- Signed LiveKit webhook reconciliation into durable audience sessions
+- Follow, rating, report, and bilateral block enforcement
+- Deterministic host-quality ranking
+- Transparent, non-billable sponsorship-value estimates
+- Real two-participant synthetic-audio smoke testing
 
-See [current handoff and phone install](docs/HANDOFF.md), [Architecture](docs/ARCHITECTURE.md), [Phased implementation](docs/PHASED_IMPLEMENTATION.md), [Prototype audit](docs/PROTOTYPE_AUDIT.md), [Threat model](docs/THREAT_MODEL.md), and [primary references](docs/REFERENCES.md).
+## Development identities
+
+- Host Alice: `11111111-1111-4111-8111-111111111111`
+- Listener Bob: `22222222-2222-4222-8222-222222222222`
+- Seeded private access code: `guphup-local`
+
+These are local/trusted-test fixtures, not real authentication.
+
+## Production boundary
+
+This repository is publishable source code, not a production service. The
+current `X-Guphup-Dev-User` identity mechanism must be replaced with real
+Apple/OIDC authentication before exposing an API to untrusted users. Store
+distribution, abuse operations, production persistence/backups, verified ad
+plays, billing, and settlement are not complete.
+
+Optional AWS templates create billable resources and intentionally describe a
+single-instance trusted-test environment, not the production topology. They
+must never be deployed without explicit authorization and review.
+
+Read [project status](docs/HANDOFF.md), [architecture](docs/ARCHITECTURE.md),
+[threat model](docs/THREAT_MODEL.md), and
+[AWS deployment boundaries](infrastructure/aws/README.md) before widening the
+deployment or security scope.

@@ -38,3 +38,7 @@ infrastructure/.data/
 
 # Local architecture index
 graphify-out/
+
+# Codex local state and logs (project guidance in AGENTS.md is tracked)
+.codex-log/
+.codex/worktrees/
