@@ -13,7 +13,7 @@ export function BrandMark({ compact = false }: Props) {
         <MaterialCommunityIcons name="message-processing" size={compact ? 18 : 22} color={colors.ink} />
       </View>
       <View>
-        <Text style={[styles.name, compact && styles.nameCompact]}>GupHup</Text>
+        <Text style={[styles.name, compact && styles.nameCompact]}>Guphub</Text>
         {!compact && <Text style={styles.live}>LIVE</Text>}
       </View>
     </View>

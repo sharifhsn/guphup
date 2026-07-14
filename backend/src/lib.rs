@@ -136,7 +136,7 @@ async fn ready(
 }
 async fn metrics(axum::extract::State(state): axum::extract::State<AppState>) -> String {
     format!(
-        "# TYPE guphup_http_requests_total counter\nguphup_http_requests_total {}\n",
+        "# TYPE guphub_http_requests_total counter\nguphub_http_requests_total {}\n",
         state.metrics.requests.load(Ordering::Relaxed)
     )
 }

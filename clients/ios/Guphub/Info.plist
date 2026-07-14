@@ -18,8 +18,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>GuphupAPIBaseURL</key>
-	<string>$(GUPHUP_API_BASE_URL)</string>
+	<key>GuphubAPIBaseURL</key>
+	<string>$(GUPHUB_API_BASE_URL)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -28,9 +28,9 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Guphup connects to the local development API and audio server during testing.</string>
+	<string>Guphub connects to the local development API and audio server during testing.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Guphup uses the microphone when you host, co-host, or speak in an audio call.</string>
+	<string>Guphub uses the microphone when you host, co-host, or speak in an audio call.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Guphup"
+rootProject.name = "Guphub"
 include(":app")

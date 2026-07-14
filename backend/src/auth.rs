@@ -16,11 +16,11 @@ impl FromRequestParts<AppState> for UserId {
         }
         let value = parts
             .headers
-            .get("x-guphup-dev-user")
+            .get("x-guphub-dev-user")
             .and_then(|v| v.to_str().ok())
             .ok_or_else(ApiError::unauthorized)?;
         Uuid::parse_str(value).map(UserId).map_err(|_| {
-            ApiError::bad_request("invalid_dev_user", "X-Guphup-Dev-User must be a UUID")
+            ApiError::bad_request("invalid_dev_user", "X-Guphub-Dev-User must be a UUID")
         })
     }
 }

@@ -1,26 +1,26 @@
-package com.guphup.app.data
+package com.guphub.app.data
 
 import android.content.Context
-import com.guphup.app.BuildConfig
+import com.guphub.app.BuildConfig
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.guphupDataStore by preferencesDataStore(name = "guphup_settings")
+private val Context.guphubDataStore by preferencesDataStore(name = "guphub_settings")
 
 class SettingsStore(private val context: Context) {
-    val selectedProfileId: Flow<String> = context.guphupDataStore.data.map { preferences ->
+    val selectedProfileId: Flow<String> = context.guphubDataStore.data.map { preferences ->
         preferences[SELECTED_PROFILE_ID] ?: DevProfile.default.id
     }
-    val baseUrl: Flow<String> = context.guphupDataStore.data.map { preferences ->
-        preferences[BASE_URL] ?: BuildConfig.GUPHUP_API_BASE_URL
+    val baseUrl: Flow<String> = context.guphubDataStore.data.map { preferences ->
+        preferences[BASE_URL] ?: BuildConfig.GUPHUB_API_BASE_URL
     }
 
     suspend fun selectProfile(profileId: String) {
         require(DevProfile.profiles.any { it.id == profileId }) { "Unknown development profile" }
-        context.guphupDataStore.edit { it[SELECTED_PROFILE_ID] = profileId }
+        context.guphubDataStore.edit { it[SELECTED_PROFILE_ID] = profileId }
     }
 
     suspend fun setBaseUrl(value: String) {
@@ -28,7 +28,7 @@ class SettingsStore(private val context: Context) {
         require(normalized.startsWith("http://") || normalized.startsWith("https://")) {
             "API URL must start with http:// or https://"
         }
-        context.guphupDataStore.edit { it[BASE_URL] = normalized }
+        context.guphubDataStore.edit { it[BASE_URL] = normalized }
     }
 
     private companion object {

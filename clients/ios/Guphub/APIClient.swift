@@ -33,7 +33,7 @@ struct APIClient: Sendable {
     func makeRequest(_ path: String, method: String = "GET", body: (any Encodable)? = nil) throws -> URLRequest {
         var request = URLRequest(url: baseURL.appending(path: path))
         request.httpMethod = method
-        request.setValue(userID.uuidString.lowercased(), forHTTPHeaderField: "X-Guphup-Dev-User")
+        request.setValue(userID.uuidString.lowercased(), forHTTPHeaderField: "X-Guphub-Dev-User")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body { request.httpBody = try Self.encoder.encode(AnyEncodable(body)); request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         return request

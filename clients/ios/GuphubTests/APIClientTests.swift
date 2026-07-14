@@ -1,5 +1,5 @@
 import XCTest
-@testable import Guphup
+@testable import Guphub
 
 final class APIClientTests: XCTestCase {
     func testJoinResponseDecoding() throws {
@@ -14,7 +14,7 @@ final class APIClientTests: XCTestCase {
         let client = APIClient(baseURL: URL(string: "http://127.0.0.1:8080")!, userID: user)
         let request = try client.makeRequest("v1/calls/abc/join", method: "POST", body: JoinCallRequest(accessCode: "2468", inviteToken: nil))
         XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:8080/v1/calls/abc/join")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Guphup-Dev-User"), user.uuidString.lowercased())
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Guphub-Dev-User"), user.uuidString.lowercased())
         XCTAssertEqual(try JSONSerialization.jsonObject(with: request.httpBody!) as? [String: String], ["access_code": "2468"])
     }
 
@@ -35,7 +35,7 @@ final class APIClientTests: XCTestCase {
         let request = try client.makeRequest("v1/users/\(target)/block", method: "PUT")
         XCTAssertEqual(request.url?.absoluteString, "http://127.0.0.1:8080/v1/users/\(target)/block")
         XCTAssertEqual(request.httpMethod, "PUT")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Guphup-Dev-User"), user.uuidString.lowercased())
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Guphub-Dev-User"), user.uuidString.lowercased())
     }
 
     func testMicRoleGating() {

@@ -6,6 +6,19 @@ target="${repo_root}/.env"
 
 if [[ ! -f "${target}" ]]; then
   cp "${repo_root}/.env.example" "${target}"
+elif grep -q '^GUPHUP_' "${target}" \
+  || grep -q '^DATABASE_URL=.*guphup' "${target}"; then
+  # Preserve a contributor's local values while moving pre-rename checkouts to
+  # the current configuration namespace.
+  temporary="$(mktemp)"
+  trap 'rm -f "${temporary}"' EXIT
+  sed \
+    -e 's/^GUPHUP_/GUPHUB_/' \
+    -e '/^DATABASE_URL=/s/guphup/guphub/g' \
+    "${target}" > "${temporary}"
+  mv "${temporary}" "${target}"
+  chmod 600 "${target}"
+  trap - EXIT
 elif [[ "${1:-}" != "--rotate" ]] \
   && grep -Eq '^LIVEKIT_API_KEY=.+$' "${target}" \
   && grep -Eq '^LIVEKIT_API_SECRET=.+$' "${target}" \

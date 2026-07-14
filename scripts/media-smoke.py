@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.15"
 # dependencies = ["livekit==1.1.13"]
 # ///
-"""Exercise Guphup's real API-issued LiveKit host/listener path locally."""
+"""Exercise Guphub's real API-issued LiveKit host/listener path locally."""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ from typing import Any
 from livekit import rtc
 
 
-API_URL = os.environ.get("GUPHUP_SMOKE_API_URL", "http://127.0.0.1:8080").rstrip("/")
+API_URL = os.environ.get("GUPHUB_SMOKE_API_URL", "http://127.0.0.1:8080").rstrip("/")
 EXPECT_PROVIDER_TOKEN_REVOCATION = (
-    os.environ.get("GUPHUP_SMOKE_EXPECT_TOKEN_REVOCATION", "0") == "1"
+    os.environ.get("GUPHUB_SMOKE_EXPECT_TOKEN_REVOCATION", "0") == "1"
 )
 ALICE = "11111111-1111-4111-8111-111111111111"
 BOB = "22222222-2222-4222-8222-222222222222"
@@ -45,7 +45,7 @@ def api_request(
     request = urllib.request.Request(f"{API_URL}{path}", data=encoded, method=method)
     request.add_header("Accept", "application/json")
     if user is not None:
-        request.add_header("X-Guphup-Dev-User", user)
+        request.add_header("X-Guphub-Dev-User", user)
     if encoded is not None:
         request.add_header("Content-Type", "application/json")
     try:
@@ -288,7 +288,7 @@ async def main() -> None:
                 "description": None,
                 "visibility": "private",
                 "scheduled_at": None,
-                "access_code": "guphup-smoke",
+                "access_code": "guphub-smoke",
             },
         )
         private_id = private_call["id"]
@@ -306,7 +306,7 @@ async def main() -> None:
             "POST",
             f"/v1/calls/{private_id}/join",
             BOB,
-            {"access_code": "guphup-smoke", "invite_token": None},
+            {"access_code": "guphub-smoke", "invite_token": None},
         )
         assert private_grant["participant_role"] == "listener"
         provider_control_room = rtc.Room()
@@ -332,7 +332,7 @@ async def main() -> None:
                 "POST",
                 f"/v1/calls/{private_id}/join",
                 BOB,
-                {"access_code": "guphup-smoke", "invite_token": None},
+                {"access_code": "guphub-smoke", "invite_token": None},
             )
             raise AssertionError("a blocked listener received a new media token")
         except ApiFailure as error:

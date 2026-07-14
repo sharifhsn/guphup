@@ -665,7 +665,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "guphup-control-plane"
+name = "guphub-control-plane"
 version = "0.1.0"
 dependencies = [
  "argon2",

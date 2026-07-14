@@ -1,6 +1,6 @@
-# GupHup Live
+# Guphub Live
 
-GupHup Live is a cross-platform live-call marketplace built around three actions:
+Guphub Live is a cross-platform live-call marketplace built around three actions:
 
 - Join a Call
 - Start a Call

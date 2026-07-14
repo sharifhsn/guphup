@@ -1,4 +1,4 @@
-# Getting started with Guphup and Codex
+# Getting started with Guphub and Codex
 
 This guide takes a new contributor from a fresh clone to a running local stack.
 The normal development path does not need AWS, an Apple Developer Program
@@ -22,8 +22,8 @@ tools, and `adb`.
 After cloning:
 
 ```bash
-git clone <repository-url> guphup
-cd guphup
+git clone <repository-url> guphub
+cd guphub
 make doctor
 ```
 
@@ -32,7 +32,7 @@ tools. Ask Codex to fix any reported setup issue, or install it manually.
 
 ## 2. Open the repository in Codex
 
-Open the cloned `guphup` folder in the Codex app, IDE extension, or start Codex
+Open the cloned `guphub` folder in the Codex app, IDE extension, or start Codex
 CLI from the repository root. Codex automatically reads the checked-in
 `AGENTS.md`, which contains the architecture, security boundaries, and
 verification commands for this project.
@@ -60,7 +60,7 @@ Development identities:
 
 - Host Alice: `11111111-1111-4111-8111-111111111111`
 - Listener Bob: `22222222-2222-4222-8222-222222222222`
-- Seeded private access code: `guphup-local`
+- Seeded private access code: `guphub-local`
 
 Stop the containers with `make infra-down`.
 
@@ -70,7 +70,7 @@ Stop the containers with `make infra-down`.
 
 ```bash
 make ios-project
-open clients/ios/Guphup.xcodeproj
+open clients/ios/Guphub.xcodeproj
 ```
 
 Choose an iPhone Simulator and run. The simulator can use
@@ -97,9 +97,9 @@ make android-device-install
 ```
 
 The first command builds and verifies the APK before the cable is needed. The
-second waits for one authorized physical Android device, installs Guphup,
+second waits for one authorized physical Android device, installs Guphub,
 launches it, and verifies the seeded schedule appears. The reusable APK is
-written to ignored path `dist/Guphup-Android.apk`.
+written to ignored path `dist/Guphub-Android.apk`.
 
 ### Physical iPhone
 
@@ -114,9 +114,9 @@ make local-lan
 Then build with that LAN API URL:
 
 ```bash
-GUPHUP_API_BASE_URL=http://<mac-lan-ip>:8080 \
-  xcodebuild -project clients/ios/Guphup.xcodeproj \
-  -scheme Guphup -destination 'generic/platform=iOS' build
+GUPHUB_API_BASE_URL=http://<mac-lan-ip>:8080 \
+  xcodebuild -project clients/ios/Guphub.xcodeproj \
+  -scheme Guphub -destination 'generic/platform=iOS' build
 ```
 
 Xcode can handle signing, installation, and launch interactively. Do not commit

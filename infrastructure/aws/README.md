@@ -36,9 +36,9 @@ checked into this repository.
 aws cloudformation deploy \
   --profile <aws-profile> \
   --region <aws-region> \
-  --stack-name guphup-staging-registry \
+  --stack-name guphub-staging-registry \
   --template-file infrastructure/aws/registry.yaml \
-  --parameter-overrides RepositoryName=guphup-staging-api
+  --parameter-overrides RepositoryName=guphub-staging-api
 ```
 
 Build the backend for ARM64, push it, scan it, and resolve the immutable digest.
@@ -51,12 +51,12 @@ template.
 aws cloudformation deploy \
   --profile <aws-profile> \
   --region <aws-region> \
-  --stack-name guphup-staging \
+  --stack-name guphub-staging \
   --capabilities CAPABILITY_IAM \
   --template-file infrastructure/aws/staging.yaml \
   --parameter-overrides \
-    ImageUri='<account>.dkr.ecr.<region>.amazonaws.com/guphup-staging-api@sha256:<digest>' \
-    RepositoryName=guphup-staging-api \
+    ImageUri='<account>.dkr.ecr.<region>.amazonaws.com/guphub-staging-api@sha256:<digest>' \
+    RepositoryName=guphub-staging-api \
     VpcId=<vpc-id> \
     SubnetId=<public-subnet-id> \
     UnsafeDevAuthAcknowledgement=I_UNDERSTAND_DEV_AUTH_IS_PUBLIC
@@ -70,7 +70,7 @@ Validate the output URL with:
 
 ```bash
 curl --fail '<api-url>/health/ready'
-GUPHUP_SMOKE_API_URL='<api-url>' make media-smoke
+GUPHUB_SMOKE_API_URL='<api-url>' make media-smoke
 aws logs tail '<log-group>' --profile <aws-profile> --region <aws-region> --since 10m
 ```
 
@@ -84,7 +84,7 @@ scans.
 aws cloudformation delete-stack \
   --profile <aws-profile> \
   --region <aws-region> \
-  --stack-name guphup-staging
+  --stack-name guphub-staging
 ```
 
 Deleting the application stack deletes the instance and its database volume.

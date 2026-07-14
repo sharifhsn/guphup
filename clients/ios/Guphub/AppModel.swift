@@ -3,10 +3,10 @@ import Observation
 
 @MainActor @Observable final class AppModel {
     var profile: DevProfile {
-        didSet { UserDefaults.standard.set(profile.id.uuidString, forKey: "guphup.devProfile") }
+        didSet { UserDefaults.standard.set(profile.id.uuidString, forKey: "guphub.devProfile") }
     }
     var baseURLText: String {
-        didSet { UserDefaults.standard.set(baseURLText, forKey: "guphup.apiBaseURL") }
+        didSet { UserDefaults.standard.set(baseURLText, forKey: "guphub.apiBaseURL") }
     }
     var calls: [Call] = []
     var activeCall: Call?
@@ -16,11 +16,11 @@ import Observation
 
     init() {
         let defaults = UserDefaults.standard
-        let storedID = defaults.string(forKey: "guphup.devProfile").flatMap(UUID.init(uuidString:))
+        let storedID = defaults.string(forKey: "guphub.devProfile").flatMap(UUID.init(uuidString:))
         profile = DevProfile.profiles.first(where: { $0.id == storedID }) ?? DevProfile.profiles[0]
-        let bundledURL = Bundle.main.object(forInfoDictionaryKey: "GuphupAPIBaseURL") as? String
+        let bundledURL = Bundle.main.object(forInfoDictionaryKey: "GuphubAPIBaseURL") as? String
         let buildURL = bundledURL.flatMap { $0.isEmpty ? nil : $0 }
-        baseURLText = defaults.string(forKey: "guphup.apiBaseURL")
+        baseURLText = defaults.string(forKey: "guphub.apiBaseURL")
             ?? buildURL
             ?? "http://127.0.0.1:8080"
     }

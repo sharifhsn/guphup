@@ -1,6 +1,6 @@
-# Guphup
+# Guphub
 
-Guphup is an audio-only live network: hosts schedule or start public/private
+Guphub is an audio-only live network: hosts schedule or start public/private
 conversations, invited speakers can talk, listeners discover trusted hosts, and
 most participants remain listen-only. The working vertical slice uses native
 iOS and Android clients, a Rust/Axum control plane, PostgreSQL, and self-hosted
@@ -81,14 +81,14 @@ npm run web
 
 - Host Alice: `11111111-1111-4111-8111-111111111111`
 - Listener Bob: `22222222-2222-4222-8222-222222222222`
-- Seeded private access code: `guphup-local`
+- Seeded private access code: `guphub-local`
 
 These are local/trusted-test fixtures, not real authentication.
 
 ## Production boundary
 
 This repository is publishable source code, not a production service. The
-current `X-Guphup-Dev-User` identity mechanism must be replaced with real
+current `X-Guphub-Dev-User` identity mechanism must be replaced with real
 Apple/OIDC authentication before exposing an API to untrusted users. Store
 distribution, abuse operations, production persistence/backups, verified ad
 plays, billing, and settlement are not complete.

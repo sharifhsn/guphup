@@ -1,4 +1,4 @@
-package com.guphup.app
+package com.guphub.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -6,12 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
-import com.guphup.app.ui.GuphupApp
-import com.guphup.app.ui.GuphupTheme
+import com.guphub.app.ui.GuphubApp
+import com.guphub.app.ui.GuphubTheme
 
 class MainActivity : ComponentActivity() {
-    private val model by viewModels<GuphupViewModel> {
-        GuphupViewModel.Factory(application)
+    private val model by viewModels<GuphubViewModel> {
+        GuphubViewModel.Factory(application)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,8 +22,8 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
         setContent {
-            GuphupTheme {
-                GuphupApp(model = model, audioRoom = model.audioRoom)
+            GuphubTheme {
+                GuphubApp(model = model, audioRoom = model.audioRoom)
             }
         }
     }

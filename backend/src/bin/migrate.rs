@@ -1,4 +1,4 @@
-use guphup_control_plane::MIGRATOR;
+use guphub_control_plane::MIGRATOR;
 use sqlx::postgres::PgPoolOptions;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

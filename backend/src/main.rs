@@ -1,4 +1,4 @@
-use guphup_control_plane::{AppState, config::Config, router};
+use guphub_control_plane::{AppState, config::Config, router};
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 

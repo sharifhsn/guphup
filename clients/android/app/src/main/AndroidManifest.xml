@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- LiveKit's optional screen-share module declares these transitively. Guphup is audio-only. -->
+    <!-- LiveKit's optional screen-share module declares these transitively. Guphub is audio-only. -->
     <uses-permission
         android:name="android.permission.CAMERA"
         tools:ignore="PermissionImpliesUnsupportedChromeOsHardware"
@@ -20,7 +20,7 @@
         android:networkSecurityConfig="${networkSecurityConfig}"
         android:roundIcon="@drawable/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Guphup">
+        android:theme="@style/Theme.Guphub">
         <service
             android:name="io.livekit.android.room.track.screencapture.ScreenCaptureService"
             tools:node="remove" />

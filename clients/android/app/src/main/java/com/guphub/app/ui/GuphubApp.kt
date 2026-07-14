@@ -1,4 +1,4 @@
-package com.guphup.app.ui
+package com.guphub.app.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -65,17 +65,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.guphup.app.AppDestination
-import com.guphup.app.AppUiState
-import com.guphup.app.BuildConfig
-import com.guphup.app.GuphupViewModel
-import com.guphup.app.audio.AudioRoomManager
-import com.guphup.app.audio.AudioRoomState
-import com.guphup.app.data.Call
-import com.guphup.app.data.CallState
-import com.guphup.app.data.CallVisibility
-import com.guphup.app.data.DevProfile
-import com.guphup.app.data.ParticipantRole
+import com.guphub.app.AppDestination
+import com.guphub.app.AppUiState
+import com.guphub.app.BuildConfig
+import com.guphub.app.GuphubViewModel
+import com.guphub.app.audio.AudioRoomManager
+import com.guphub.app.audio.AudioRoomState
+import com.guphub.app.data.Call
+import com.guphub.app.data.CallState
+import com.guphub.app.data.CallVisibility
+import com.guphub.app.data.DevProfile
+import com.guphub.app.data.ParticipantRole
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -86,7 +86,7 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GuphupApp(model: GuphupViewModel, audioRoom: AudioRoomManager) {
+fun GuphubApp(model: GuphubViewModel, audioRoom: AudioRoomManager) {
     val ui by model.ui.collectAsStateWithLifecycle()
     val audio by audioRoom.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -108,7 +108,7 @@ fun GuphupApp(model: GuphupViewModel, audioRoom: AudioRoomManager) {
                     title = {
                         Text(
                             when (ui.destination) {
-                                AppDestination.Home -> "Guphup"
+                                AppDestination.Home -> "Guphub"
                                 AppDestination.Detail -> "Call details"
                                 AppDestination.Create -> "Start a call"
                                 AppDestination.PrivateAccess -> "Open private call"
@@ -181,7 +181,7 @@ fun GuphupApp(model: GuphupViewModel, audioRoom: AudioRoomManager) {
 }
 
 @Composable
-private fun HomeScreen(ui: AppUiState, model: GuphupViewModel) {
+private fun HomeScreen(ui: AppUiState, model: GuphubViewModel) {
     var selectedDay by remember { mutableStateOf(LocalDate.now()) }
     val visibleCalls = ui.calls.filter { call ->
         call.state == CallState.LIVE || call.scheduledLocalDate() == selectedDay
@@ -386,7 +386,7 @@ private fun Call.scheduledTimeLabel(): String = if (state == CallState.LIVE) {
 } ?: "Unscheduled"
 
 @Composable
-private fun CallDetailScreen(ui: AppUiState, call: Call, model: GuphupViewModel) {
+private fun CallDetailScreen(ui: AppUiState, call: Call, model: GuphubViewModel) {
     val isHost = call.hostId == ui.profile.id
     var accessCode by remember(call.id) { mutableStateOf("") }
     var rating by remember(call.id) { mutableIntStateOf(5) }
@@ -628,7 +628,7 @@ private fun ListenerActions(
 }
 
 @Composable
-private fun CreateCallScreen(model: GuphupViewModel) {
+private fun CreateCallScreen(model: GuphubViewModel) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var privateCall by remember { mutableStateOf(false) }
@@ -691,7 +691,7 @@ private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-private fun PrivateAccessScreen(model: GuphupViewModel) {
+private fun PrivateAccessScreen(model: GuphubViewModel) {
     var callId by remember { mutableStateOf("") }
     var accessCode by remember { mutableStateOf("") }
     var inviteToken by remember { mutableStateOf("") }
@@ -732,7 +732,7 @@ private fun PrivateAccessScreen(model: GuphupViewModel) {
 }
 
 @Composable
-private fun SettingsScreen(ui: AppUiState, model: GuphupViewModel) {
+private fun SettingsScreen(ui: AppUiState, model: GuphubViewModel) {
     var baseUrl by remember { mutableStateOf(ui.baseUrl) }
     LaunchedEffect(ui.baseUrl) { baseUrl = ui.baseUrl }
     Column(

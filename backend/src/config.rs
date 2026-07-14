@@ -29,13 +29,13 @@ pub enum ConfigError {
     Missing(&'static str),
     #[error("invalid {name}: {message}")]
     Invalid { name: &'static str, message: String },
-    #[error("GUPHUP_DEV_AUTH may only be enabled in local or test")]
+    #[error("GUPHUB_DEV_AUTH may only be enabled in local or test")]
     InsecureDevAuth,
 }
 
 impl Config {
     pub fn from_env() -> Result<Self, ConfigError> {
-        let environment = match env::var("GUPHUP_ENV")
+        let environment = match env::var("GUPHUB_ENV")
             .unwrap_or_else(|_| "local".into())
             .as_str()
         {
@@ -45,26 +45,26 @@ impl Config {
             "production" => Environment::Production,
             value => {
                 return Err(ConfigError::Invalid {
-                    name: "GUPHUP_ENV",
+                    name: "GUPHUB_ENV",
                     message: value.into(),
                 });
             }
         };
-        let dev_auth_enabled = env_bool("GUPHUP_DEV_AUTH", false)?;
+        let dev_auth_enabled = env_bool("GUPHUB_DEV_AUTH", false)?;
         if dev_auth_enabled && !matches!(environment, Environment::Local | Environment::Test) {
             return Err(ConfigError::InsecureDevAuth);
         }
         let public_base_url =
-            env::var("GUPHUP_PUBLIC_BASE_URL").unwrap_or_else(|_| "http://localhost:8080".into());
+            env::var("GUPHUB_PUBLIC_BASE_URL").unwrap_or_else(|_| "http://localhost:8080".into());
         if !public_base_url.starts_with("http://") && !public_base_url.starts_with("https://") {
             return Err(ConfigError::Invalid {
-                name: "GUPHUP_PUBLIC_BASE_URL",
+                name: "GUPHUB_PUBLIC_BASE_URL",
                 message: "must use http:// or https://".into(),
             });
         }
         if environment == Environment::Production && !public_base_url.starts_with("https://") {
             return Err(ConfigError::Invalid {
-                name: "GUPHUP_PUBLIC_BASE_URL",
+                name: "GUPHUB_PUBLIC_BASE_URL",
                 message: "production requires https://".into(),
             });
         }
@@ -97,7 +97,7 @@ impl Config {
         let livekit_api_key = credential("LIVEKIT_API_KEY")?;
         let livekit_api_secret = credential("LIVEKIT_API_SECRET")?;
         Ok(Self {
-            bind: parse("GUPHUP_BIND", "0.0.0.0:8080")?,
+            bind: parse("GUPHUB_BIND", "0.0.0.0:8080")?,
             database_url: required("DATABASE_URL")?.into(),
             public_base_url,
             livekit_url,

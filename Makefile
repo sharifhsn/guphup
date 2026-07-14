@@ -2,7 +2,7 @@ SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose --env-file .env -f infrastructure/compose.yaml
 ANDROID_SDK_ROOT ?= $(shell if [ -d "$$HOME/Library/Android/sdk" ]; then printf '%s' "$$HOME/Library/Android/sdk"; elif [ -d /opt/homebrew/share/android-commandlinetools ]; then printf '%s' /opt/homebrew/share/android-commandlinetools; fi)
-GUPHUP_ANDROID_API_URL ?= http://10.0.2.2:8080
+GUPHUB_ANDROID_API_URL ?= http://10.0.2.2:8080
 
 .PHONY: help doctor local local-lan bootstrap infra-up infra-down migrate dev test check verify contract-check media-smoke ios-project ios-check android-check android-install android-device-preflight android-device-install galaxy-preflight galaxy-install prototype-web
 
@@ -37,7 +37,7 @@ migrate:
 
 dev:
 	bash scripts/init-env.sh
-	set -a; . ./.env; set +a; cargo run --manifest-path backend/Cargo.toml --bin guphup-control-plane
+	set -a; . ./.env; set +a; cargo run --manifest-path backend/Cargo.toml --bin guphub-control-plane
 
 test:
 	bash scripts/init-env.sh
@@ -60,13 +60,13 @@ ios-project:
 	cd clients/ios && xcodegen generate
 
 ios-check: ios-project
-	xcodebuild -quiet -project clients/ios/Guphup.xcodeproj -scheme Guphup -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+	xcodebuild -quiet -project clients/ios/Guphub.xcodeproj -scheme Guphub -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 
 android-check:
 	cd clients/android && ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" ./gradlew testDebugUnitTest lintDebug assembleDebug
 
 android-install:
-	cd clients/android && ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" ./gradlew -PguphupApiBaseUrl="$(GUPHUP_ANDROID_API_URL)" installDebug
+	cd clients/android && ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" ./gradlew -PguphubApiBaseUrl="$(GUPHUB_ANDROID_API_URL)" installDebug
 
 android-device-preflight:
 	ANDROID_SDK_ROOT="$(ANDROID_SDK_ROOT)" bash scripts/android-device-smoke.sh --preflight

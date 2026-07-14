@@ -14,7 +14,7 @@ check() {
   fi
 }
 
-printf 'Guphup base toolchain\n'
+printf 'Guphub base toolchain\n'
 check git 'source control'
 check make 'project commands'
 check docker 'local PostgreSQL, LiveKit, and API'

@@ -1,5 +1,5 @@
 use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
-use guphup_control_plane::config::{Config, Environment};
+use guphub_control_plane::config::{Config, Environment};
 use sqlx::postgres::PgPoolOptions;
 use uuid::Uuid;
 
@@ -12,7 +12,7 @@ const PRIVATE_CALL: &str = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config::from_env()?;
     if config.environment != Environment::Local {
-        return Err("seed refuses to run outside GUPHUP_ENV=local".into());
+        return Err("seed refuses to run outside GUPHUB_ENV=local".into());
     }
     let pool = PgPoolOptions::new()
         .max_connections(2)
@@ -28,11 +28,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     sqlx::query("INSERT INTO call_memberships(call_id,user_id,role) VALUES($1,$3,'host'),($2,$3,'host') ON CONFLICT DO NOTHING").bind(public).bind(private).bind(alice).execute(&mut *tx).await?;
     let salt = SaltString::encode_b64(private.as_bytes()).expect("UUID is a valid salt");
     let hash = Argon2::default()
-        .hash_password(b"guphup-local", &salt)
+        .hash_password(b"guphub-local", &salt)
         .expect("static local seed input hashes")
         .to_string();
     sqlx::query("INSERT INTO call_access_credentials(call_id,code_hash,algorithm) VALUES($1,$2,'argon2id') ON CONFLICT(call_id) DO UPDATE SET code_hash=excluded.code_hash,algorithm=excluded.algorithm,rotated_at=now()").bind(private).bind(hash).execute(&mut *tx).await?;
     tx.commit().await?;
-    println!("seeded Host Alice {alice}, Listener Bob {bob}; private access code: guphup-local");
+    println!("seeded Host Alice {alice}, Listener Bob {bob}; private access code: guphub-local");
     Ok(())
 }

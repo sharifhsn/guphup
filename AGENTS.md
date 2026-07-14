@@ -1,8 +1,8 @@
-# Guphup repository guidance
+# Guphub repository guidance
 
 ## Product intent
 
-Guphup is an audio-only live network. Hosts schedule or start public/private
+Guphub is an audio-only live network. Hosts schedule or start public/private
 calls, authorized speakers publish microphone audio, and listeners are
 subscribe-only. Host quality, loyalty, verified attention, moderation, and a
 non-billable sponsorship estimate live in the Rust control plane.
@@ -37,7 +37,7 @@ unless the task explicitly targets the prototype.
 - `.env` is local and ignored. Commit only `.env.example` placeholders.
 - Never commit signing material, provisioning profiles, APK/IPA artifacts,
   access tokens, AWS credentials, database dumps, or LiveKit secrets.
-- `X-Guphup-Dev-User` and the seeded Alice/Bob identities are local/trusted-test
+- `X-Guphub-Dev-User` and the seeded Alice/Bob identities are local/trusted-test
   scaffolding, not authentication. Do not describe an internet-facing build as
   production-ready until real identity verification is implemented.
 - AWS templates are optional staging references and create billable resources.

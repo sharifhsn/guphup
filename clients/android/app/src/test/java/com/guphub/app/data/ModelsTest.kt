@@ -1,4 +1,4 @@
-package com.guphup.app.data
+package com.guphub.app.data
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

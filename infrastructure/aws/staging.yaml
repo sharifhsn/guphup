@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Single-instance Guphup staging API, PostgreSQL, LiveKit, and observability
+Description: Single-instance Guphub staging API, PostgreSQL, LiveKit, and observability
 
 Parameters:
   ImageUri:
@@ -8,7 +8,7 @@ Parameters:
     AllowedPattern: ".+@sha256:[a-f0-9]{64}"
   RepositoryName:
     Type: String
-    Default: guphup-staging-api
+    Default: guphub-staging-api
     AllowedPattern: "[a-z0-9]+(?:[._/-][a-z0-9]+)*"
   VpcId:
     Type: AWS::EC2::VPC::Id
@@ -43,37 +43,37 @@ Resources:
   DatabasePassword:
     Type: AWS::SecretsManager::Secret
     Properties:
-      Description: Generated PostgreSQL password for Guphup staging
+      Description: Generated PostgreSQL password for Guphub staging
       GenerateSecretString:
         PasswordLength: 40
         ExcludePunctuation: true
       Tags:
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 
   LiveKitSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
-      Description: Generated LiveKit signing secret for Guphup staging
+      Description: Generated LiveKit signing secret for Guphub staging
       GenerateSecretString:
         PasswordLength: 48
         ExcludePunctuation: true
       Tags:
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 
   LogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub /guphup/${AWS::StackName}
+      LogGroupName: !Sub /guphub/${AWS::StackName}
       RetentionInDays: 14
       Tags:
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 
@@ -90,7 +90,7 @@ Resources:
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
       Policies:
-        - PolicyName: GuphupStagingRuntime
+        - PolicyName: GuphubStagingRuntime
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
@@ -119,7 +119,7 @@ Resources:
                 Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AWS::StackName}/*
       Tags:
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 
@@ -131,7 +131,7 @@ Resources:
   SecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Guphup staging HTTPS and WebRTC only
+      GroupDescription: Guphub staging HTTPS and WebRTC only
       VpcId: !Ref VpcId
       SecurityGroupIngress:
         - IpProtocol: tcp
@@ -143,7 +143,7 @@ Resources:
           FromPort: 443
           ToPort: 443
           CidrIp: 0.0.0.0/0
-          Description: Guphup API and LiveKit signaling
+          Description: Guphub API and LiveKit signaling
         - IpProtocol: tcp
           FromPort: 7881
           ToPort: 7881
@@ -164,9 +164,9 @@ Resources:
           CidrIp: 0.0.0.0/0
       Tags:
         - Key: Name
-          Value: guphup-staging
+          Value: guphub-staging
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 
@@ -176,9 +176,9 @@ Resources:
       Domain: vpc
       Tags:
         - Key: Name
-          Value: guphup-staging
+          Value: guphub-staging
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 
@@ -209,12 +209,12 @@ Resources:
         Fn::Base64: !Sub |
           #!/bin/bash
           set -euo pipefail
-          exec > >(tee /var/log/guphup-bootstrap.log | logger -t guphup-bootstrap -s 2>/dev/console) 2>&1
+          exec > >(tee /var/log/guphub-bootstrap.log | logger -t guphub-bootstrap -s 2>/dev/console) 2>&1
 
           dnf install -y docker aws-cfn-bootstrap
           systemctl enable --now docker
-          mkdir -p /opt/guphup/caddy-data /opt/guphup/postgres-data
-          chmod 700 /opt/guphup/postgres-data
+          mkdir -p /opt/guphub/caddy-data /opt/guphub/postgres-data
+          chmod 700 /opt/guphub/postgres-data
 
           PUBLIC_IP='${ElasticIp}'
           DASHED_IP=$(printf '%s' "$PUBLIC_IP" | tr . -)
@@ -223,21 +223,21 @@ Resources:
           DB_PASSWORD=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id '${DatabasePassword}' --query SecretString --output text)
           LIVEKIT_SECRET=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id '${LiveKitSecret}' --query SecretString --output text)
 
-          cat > /opt/guphup/runtime.env <<EOF
+          cat > /opt/guphub/runtime.env <<EOF
           DB_PASSWORD=$DB_PASSWORD
-          DATABASE_URL=postgres://guphup:$DB_PASSWORD@127.0.0.1:5432/guphup
-          GUPHUP_ENV=test
-          GUPHUP_BIND=127.0.0.1:8080
-          GUPHUP_PUBLIC_BASE_URL=https://$API_DOMAIN
-          GUPHUP_DEV_AUTH=true
+          DATABASE_URL=postgres://guphub:$DB_PASSWORD@127.0.0.1:5432/guphub
+          GUPHUB_ENV=test
+          GUPHUB_BIND=127.0.0.1:8080
+          GUPHUB_PUBLIC_BASE_URL=https://$API_DOMAIN
+          GUPHUB_DEV_AUTH=true
           LIVEKIT_URL=wss://$LIVEKIT_DOMAIN
           LIVEKIT_API_URL=ws://127.0.0.1:7880
-          LIVEKIT_API_KEY=guphup_stage_key
+          LIVEKIT_API_KEY=guphub_stage_key
           LIVEKIT_API_SECRET=$LIVEKIT_SECRET
           EOF
-          chmod 600 /opt/guphup/runtime.env
+          chmod 600 /opt/guphub/runtime.env
 
-          cat > /opt/guphup/livekit.yaml <<EOF
+          cat > /opt/guphub/livekit.yaml <<EOF
           port: 7880
           log_level: warn
           rtc:
@@ -246,18 +246,18 @@ Resources:
             port_range_end: 50100
             use_external_ip: true
           keys:
-            guphup_stage_key: $LIVEKIT_SECRET
+            guphub_stage_key: $LIVEKIT_SECRET
           webhook:
-            api_key: guphup_stage_key
+            api_key: guphub_stage_key
             urls:
               - http://127.0.0.1:8080/v1/webhooks/livekit
           turn:
             enabled: true
             udp_port: 3478
           EOF
-          chmod 600 /opt/guphup/livekit.yaml
+          chmod 600 /opt/guphub/livekit.yaml
 
-          cat > /opt/guphup/Caddyfile <<EOF
+          cat > /opt/guphub/Caddyfile <<EOF
           $API_DOMAIN {
             reverse_proxy 127.0.0.1:8080
           }
@@ -266,10 +266,10 @@ Resources:
           }
           EOF
 
-          cat > /opt/guphup/start.sh <<'SCRIPT'
+          cat > /opt/guphub/start.sh <<'SCRIPT'
           #!/bin/bash
           set -euo pipefail
-          source /opt/guphup/runtime.env
+          source /opt/guphub/runtime.env
           REGION='${AWS::Region}'
           IMAGE='${ImageUri}'
           LOG_GROUP='${LogGroup}'
@@ -282,32 +282,32 @@ Resources:
           docker pull "$POSTGRES_IMAGE"
           docker pull "$LIVEKIT_IMAGE"
           docker pull "$CADDY_IMAGE"
-          docker rm -f guphup-api guphup-livekit guphup-caddy guphup-db >/dev/null 2>&1 || true
+          docker rm -f guphub-api guphub-livekit guphub-caddy guphub-db >/dev/null 2>&1 || true
 
-          docker run -d --name guphup-db --restart unless-stopped --network host \
-            -e POSTGRES_DB=guphup -e POSTGRES_USER=guphup -e POSTGRES_PASSWORD="$DB_PASSWORD" \
-            -v /opt/guphup/postgres-data:/var/lib/postgresql/data \
+          docker run -d --name guphub-db --restart unless-stopped --network host \
+            -e POSTGRES_DB=guphub -e POSTGRES_USER=guphub -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+            -v /opt/guphub/postgres-data:/var/lib/postgresql/data \
             --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=postgres \
             "$POSTGRES_IMAGE"
           for attempt in $(seq 1 60); do
-            docker exec guphup-db pg_isready -U guphup -d guphup && break
+            docker exec guphub-db pg_isready -U guphub -d guphub && break
             sleep 2
           done
-          docker exec guphup-db pg_isready -U guphup -d guphup
+          docker exec guphub-db pg_isready -U guphub -d guphub
 
-          docker run --rm --network host --env-file /opt/guphup/runtime.env -e GUPHUP_PROCESS=migrate "$IMAGE"
-          docker run --rm --network host --env-file /opt/guphup/runtime.env -e GUPHUP_ENV=local -e GUPHUP_PROCESS=seed "$IMAGE"
-          docker run -d --name guphup-api --restart unless-stopped --network host \
-            --env-file /opt/guphup/runtime.env \
+          docker run --rm --network host --env-file /opt/guphub/runtime.env -e GUPHUB_PROCESS=migrate "$IMAGE"
+          docker run --rm --network host --env-file /opt/guphub/runtime.env -e GUPHUB_ENV=local -e GUPHUB_PROCESS=seed "$IMAGE"
+          docker run -d --name guphub-api --restart unless-stopped --network host \
+            --env-file /opt/guphub/runtime.env \
             --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=api \
             "$IMAGE"
-          docker run -d --name guphup-livekit --restart unless-stopped --network host \
-            -v /opt/guphup/livekit.yaml:/etc/livekit.yaml:ro \
+          docker run -d --name guphub-livekit --restart unless-stopped --network host \
+            -v /opt/guphub/livekit.yaml:/etc/livekit.yaml:ro \
             --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=livekit \
             "$LIVEKIT_IMAGE" --config /etc/livekit.yaml
-          docker run -d --name guphup-caddy --restart unless-stopped --network host \
-            -v /opt/guphup/Caddyfile:/etc/caddy/Caddyfile:ro \
-            -v /opt/guphup/caddy-data:/data \
+          docker run -d --name guphub-caddy --restart unless-stopped --network host \
+            -v /opt/guphub/Caddyfile:/etc/caddy/Caddyfile:ro \
+            -v /opt/guphub/caddy-data:/data \
             --log-driver awslogs --log-opt awslogs-region="$REGION" --log-opt awslogs-group="$LOG_GROUP" --log-opt awslogs-stream=caddy \
             "$CADDY_IMAGE"
 
@@ -317,11 +317,11 @@ Resources:
           done
           exit 1
           SCRIPT
-          chmod 700 /opt/guphup/start.sh
+          chmod 700 /opt/guphub/start.sh
 
-          cat > /etc/systemd/system/guphup.service <<'EOF'
+          cat > /etc/systemd/system/guphub.service <<'EOF'
           [Unit]
-          Description=Guphup staging containers
+          Description=Guphub staging containers
           Requires=docker.service
           After=docker.service network-online.target
           Wants=network-online.target
@@ -329,21 +329,21 @@ Resources:
           [Service]
           Type=oneshot
           RemainAfterExit=yes
-          ExecStart=/opt/guphup/start.sh
+          ExecStart=/opt/guphub/start.sh
           TimeoutStartSec=1200
 
           [Install]
           WantedBy=multi-user.target
           EOF
           systemctl daemon-reload
-          systemctl enable --now guphup.service
+          systemctl enable --now guphub.service
           /opt/aws/bin/cfn-signal --success true --stack '${AWS::StackName}' --resource Instance --region '${AWS::Region}'
 
       Tags:
         - Key: Name
-          Value: guphup-staging
+          Value: guphub-staging
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 

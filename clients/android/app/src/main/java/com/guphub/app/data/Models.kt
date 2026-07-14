@@ -1,4 +1,4 @@
-package com.guphup.app.data
+package com.guphub.app.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

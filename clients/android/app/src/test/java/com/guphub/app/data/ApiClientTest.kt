@@ -1,4 +1,4 @@
-package com.guphup.app.data
+package com.guphub.app.data
 
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -18,14 +18,14 @@ class ApiClientTest {
 
     @Test fun `create uses expected method path header and snake case body`() = runTest {
         server.enqueue(MockResponse.Builder().body(callJson).build())
-        val api = GuphupApiClient(server.url("/").toString(), userId)
+        val api = GuphubApiClient(server.url("/").toString(), userId)
 
         api.create(CreateCallRequest("Hello", visibility = CallVisibility.PRIVATE, accessCode = "secret"))
 
         val request = server.takeRequest()
         assertEquals("POST", request.method)
         assertEquals("/v1/calls", request.url.encodedPath)
-        assertEquals(userId, request.headers["X-Guphup-Dev-User"])
+        assertEquals(userId, request.headers["X-Guphub-Dev-User"])
         assertEquals(
             "{\"title\":\"Hello\",\"visibility\":\"private\",\"access_code\":\"secret\"}",
             requireNotNull(request.body).utf8(),
@@ -34,7 +34,7 @@ class ApiClientTest {
 
     @Test fun `follow false uses delete endpoint`() = runTest {
         server.enqueue(MockResponse.Builder().code(204).build())
-        val api = GuphupApiClient(server.url("/").toString(), userId)
+        val api = GuphubApiClient(server.url("/").toString(), userId)
 
         api.follow("host-id", false)
 
@@ -45,7 +45,7 @@ class ApiClientTest {
 
     @Test fun `start posts an empty request body`() = runTest {
         server.enqueue(MockResponse.Builder().code(204).build())
-        val api = GuphupApiClient(server.url("/").toString(), userId)
+        val api = GuphubApiClient(server.url("/").toString(), userId)
 
         api.start("call-id")
 
@@ -57,7 +57,7 @@ class ApiClientTest {
 
     @Test fun `decodes snake case call response`() = runTest {
         server.enqueue(MockResponse.Builder().body(callJson).build())
-        val call = GuphupApiClient(server.url("/").toString(), userId).call("call-id")
+        val call = GuphubApiClient(server.url("/").toString(), userId).call("call-id")
         assertEquals("host-id", call.hostId)
         assertEquals(3L, call.participantCount)
         assertEquals(CallState.LIVE, call.state)
@@ -66,7 +66,7 @@ class ApiClientTest {
     @Test fun `private access joins before loading protected call details`() = runTest {
         server.enqueue(MockResponse.Builder().body(joinJson).build())
         server.enqueue(MockResponse.Builder().body(callJson).build())
-        val api = GuphupApiClient(server.url("/").toString(), userId)
+        val api = GuphubApiClient(server.url("/").toString(), userId)
 
         val joined = api.joinAndLoadCall("call-id", accessCode = "secret")
 

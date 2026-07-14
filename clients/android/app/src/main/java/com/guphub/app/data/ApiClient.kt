@@ -1,6 +1,6 @@
-package com.guphup.app.data
+package com.guphub.app.data
 
-import com.guphup.app.BuildConfig
+import com.guphub.app.BuildConfig
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,8 +17,8 @@ class ApiException(
     override val message: String,
 ) : IOException(message)
 
-class GuphupApiClient(
-    baseUrl: String = BuildConfig.GUPHUP_API_BASE_URL,
+class GuphubApiClient(
+    baseUrl: String = BuildConfig.GUPHUB_API_BASE_URL,
     private val userId: String,
     private val client: OkHttpClient = OkHttpClient(),
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = false },
@@ -68,7 +68,7 @@ class GuphupApiClient(
         val request = Request.Builder()
             .url("$baseUrl$path")
             .header("Accept", "application/json")
-            .header("X-Guphup-Dev-User", userId.lowercase())
+            .header("X-Guphub-Dev-User", userId.lowercase())
             .method(method, requestBody)
             .build()
         client.newCall(request).execute().use { response ->

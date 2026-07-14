@@ -1,7 +1,7 @@
-package com.guphup.app.audio
+package com.guphub.app.audio
 
-import com.guphup.app.data.JoinResponse
-import com.guphup.app.data.ParticipantRole
+import com.guphub.app.data.JoinResponse
+import com.guphub.app.data.ParticipantRole
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

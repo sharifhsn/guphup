@@ -4,7 +4,7 @@
 
 The first meaningful milestone is two authenticated physical phones exchanging real audio in one public or invite-only call, with server-authorized host/listener permissions, reconnection, durable call state and an explicit end operation. iOS remains the first client, and the native Android client now follows the same control/media-plane contract. Web and desktop remain deferred.
 
-The system starts as a single-region modular monolith. The application/control plane and LiveKit media plane are separate. Guphup does not implement an SFU.
+The system starts as a single-region modular monolith. The application/control plane and LiveKit media plane are separate. Guphub does not implement an SFU.
 
 ```mermaid
 flowchart LR
@@ -88,7 +88,7 @@ Campaigns target categories and brand-safety tiers. Hosts expose finite sponsors
 - Listener roles never request microphone permission and cannot publish. Host/co-host/speaker roles request `RECORD_AUDIO` only when the user enables the microphone.
 - The Compose UI exposes connecting, connected, reconnecting and ended states and keeps the audio-room owner in the retained ViewModel so Activity recreation does not split UI state from the active room.
 - Same-LAN HTTP is enabled only in the debug manifest path. Physical-device builds must embed the development machine's LAN URL; release topology requires HTTPS/WSS.
-- Unused camera, screen-capture service and media-projection permissions inherited from the general LiveKit SDK are removed during manifest merge; Guphup requests only microphone access at runtime.
+- Unused camera, screen-capture service and media-projection permissions inherited from the general LiveKit SDK are removed during manifest merge; Guphub requests only microphone access at runtime.
 - This first Android slice targets the foreground hosting/listening loop. Background microphone service behavior, Samsung battery-management behavior, Bluetooth/headset routing and interruption tests remain physical-device gates.
 
 ## Deployment shape

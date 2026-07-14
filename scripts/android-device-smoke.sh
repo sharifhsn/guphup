@@ -4,14 +4,14 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 android_root="${repo_root}/clients/android"
 apk_path="${android_root}/app/build/outputs/apk/debug/app-debug.apk"
-dist_path="${repo_root}/dist/Guphup-Android.apk"
-package_name="com.guphup.app"
-remote_ui="/sdcard/guphup-device-smoke.xml"
+dist_path="${repo_root}/dist/Guphub-Android.apk"
+package_name="com.guphub.app"
+remote_ui="/sdcard/guphub-device-smoke.xml"
 android_sdk_root="${ANDROID_SDK_ROOT:-/opt/homebrew/share/android-commandlinetools}"
-adb_bin="${GUPHUP_ANDROID_ADB:-adb}"
-wait_seconds="${GUPHUP_ANDROID_WAIT_SECONDS:-180}"
-requested_serial="${GUPHUP_ANDROID_SERIAL:-}"
-api_url="${GUPHUP_ANDROID_API_URL:-}"
+adb_bin="${GUPHUB_ANDROID_ADB:-adb}"
+wait_seconds="${GUPHUB_ANDROID_WAIT_SECONDS:-180}"
+requested_serial="${GUPHUB_ANDROID_SERIAL:-}"
+api_url="${GUPHUB_ANDROID_API_URL:-}"
 api_url_was_explicit=false
 [[ -n "${api_url}" ]] && api_url_was_explicit=true
 preflight_only=false
@@ -24,16 +24,16 @@ usage() {
   cat <<'EOF'
 Usage: scripts/android-device-smoke.sh [--preflight]
 
-Builds a LAN-configured Guphup debug APK, waits for one authorized physical
+Builds a LAN-configured Guphub debug APK, waits for one authorized physical
 Android phone, verifies device/network compatibility, installs, launches, and
 proves the seeded home screen loaded. It never grants microphone permission,
 unlocks the phone, clears app data, or changes wireless-debugging settings.
 
 Environment overrides:
-  GUPHUP_ANDROID_API_URL       API URL embedded in the APK (auto-detected by default)
-  GUPHUP_ANDROID_SERIAL        Exact adb serial when more than one device is attached
-  GUPHUP_ANDROID_WAIT_SECONDS  Device wait timeout (default: 180)
-  GUPHUP_ANDROID_ADB           adb executable override (primarily for harness testing)
+  GUPHUB_ANDROID_API_URL       API URL embedded in the APK (auto-detected by default)
+  GUPHUB_ANDROID_SERIAL        Exact adb serial when more than one device is attached
+  GUPHUB_ANDROID_WAIT_SECONDS  Device wait timeout (default: 180)
+  GUPHUB_ANDROID_ADB           adb executable override (primarily for harness testing)
   ANDROID_SDK_ROOT             Android SDK location
 EOF
 }
@@ -120,7 +120,7 @@ permission_state() {
 capture_diagnostics() {
   local timestamp
   timestamp="$(date '+%Y%m%d-%H%M%S')"
-  diagnostic_log="/private/tmp/guphup-android-${timestamp}.log"
+  diagnostic_log="/private/tmp/guphub-android-${timestamp}.log"
   adb_device logcat -d -v threadtime -t 1200 > "${diagnostic_log}" 2>/dev/null || true
 }
 
@@ -153,7 +153,7 @@ wait_for_physical_device() {
         continue
       fi
       if [[ "${line_count}" -gt 1 ]]; then
-        die "multiple adb devices are attached; set GUPHUP_ANDROID_SERIAL to the target phone"
+        die "multiple adb devices are attached; set GUPHUB_ANDROID_SERIAL to the target phone"
       fi
       line="${lines}"
     fi
@@ -205,8 +205,8 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-[[ "${wait_seconds}" =~ ^[0-9]+$ ]] || die "GUPHUP_ANDROID_WAIT_SECONDS must be a positive integer"
-[[ "${wait_seconds}" -gt 0 ]] || die "GUPHUP_ANDROID_WAIT_SECONDS must be greater than zero"
+[[ "${wait_seconds}" =~ ^[0-9]+$ ]] || die "GUPHUB_ANDROID_WAIT_SECONDS must be a positive integer"
+[[ "${wait_seconds}" -gt 0 ]] || die "GUPHUB_ANDROID_WAIT_SECONDS must be greater than zero"
 
 require_command "${adb_bin}"
 require_command curl
@@ -225,11 +225,11 @@ if [[ -z "${api_url}" ]]; then
   if [[ -z "${lan_ip}" ]]; then
     lan_ip="$(ipconfig getifaddr en0 2>/dev/null || true)"
   fi
-  [[ -n "${lan_ip}" ]] || die "could not determine the Mac LAN address; set GUPHUP_ANDROID_API_URL"
+  [[ -n "${lan_ip}" ]] || die "could not determine the Mac LAN address; set GUPHUB_ANDROID_API_URL"
   api_url="http://${lan_ip}:8080"
 fi
 api_url="${api_url%/}"
-api_parts="$(parse_url "${api_url}" 80)" || die "invalid GUPHUP_ANDROID_API_URL: ${api_url}"
+api_parts="$(parse_url "${api_url}" 80)" || die "invalid GUPHUB_ANDROID_API_URL: ${api_url}"
 IFS=$'\t' read -r api_scheme api_host api_port <<< "${api_parts}"
 if [[ "${api_scheme}" == "https" && "${api_port}" == "80" ]]; then
   api_port=443
@@ -250,15 +250,15 @@ if [[ "${health_live}" != *'"status":"ok"'* || "${health_ready}" != *'"status":"
     LIVEKIT_BIND_ADDRESS=0.0.0.0 \
     LIVEKIT_NODE_IP="${api_host}" \
     LIVEKIT_URL="ws://${api_host}:7880" \
-    GUPHUP_PUBLIC_BASE_URL="${api_url}" \
+    GUPHUB_PUBLIC_BASE_URL="${api_url}" \
       make local
   )
   health_ready="$(curl --fail --silent --show-error --max-time 10 "${api_url}/health/ready")"
 fi
 [[ "${health_ready}" == *'"status":"ready"'* ]] || die "API readiness failed at ${api_url}"
 
-if [[ -n "${GUPHUP_ANDROID_LIVEKIT_URL:-}" ]]; then
-  livekit_url="${GUPHUP_ANDROID_LIVEKIT_URL}"
+if [[ -n "${GUPHUB_ANDROID_LIVEKIT_URL:-}" ]]; then
+  livekit_url="${GUPHUB_ANDROID_LIVEKIT_URL}"
 elif [[ "${api_url_was_explicit}" == false ]]; then
   livekit_url="ws://${api_host}:7880"
 else
@@ -284,7 +284,7 @@ note "LiveKit reachable: ${livekit_url}"
 (
   cd "${android_root}"
   ANDROID_SDK_ROOT="${android_sdk_root}" ./gradlew \
-    "-PguphupApiBaseUrl=${api_url}" \
+    "-PguphubApiBaseUrl=${api_url}" \
     :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 )
 [[ -f "${apk_path}" ]] || die "APK was not produced at ${apk_path}"
@@ -297,8 +297,8 @@ done
 "${build_tools_dir}/apksigner" verify --verbose "${apk_path}" >/dev/null
 apk_badging="$("${build_tools_dir}/aapt2" dump badging "${apk_path}")"
 [[ "${apk_badging}" == *"package: name='${package_name}'"* ]] || die "APK package identity is not ${package_name}"
-generated_config="${android_root}/app/build/generated/source/buildConfig/debug/com/guphup/app/BuildConfig.java"
-grep -Fq "GUPHUP_API_BASE_URL = \"${api_url}\";" "${generated_config}" \
+generated_config="${android_root}/app/build/generated/source/buildConfig/debug/com/guphub/app/BuildConfig.java"
+grep -Fq "GUPHUB_API_BASE_URL = \"${api_url}\";" "${generated_config}" \
   || die "generated APK configuration does not contain ${api_url}"
 mkdir -p "$(dirname "${dist_path}")"
 cp "${apk_path}" "${dist_path}"
@@ -318,7 +318,7 @@ trap 'adb_device shell rm -f "${remote_ui}" >/dev/null 2>&1 || true' EXIT
 
 device_sdk="$(adb_device shell getprop ro.build.version.sdk | tr -d '\r')"
 [[ "${device_sdk}" =~ ^[0-9]+$ ]] || die "could not read the device Android SDK version"
-[[ "${device_sdk}" -ge 26 ]] || die "Guphup requires Android 8.0/API 26 or newer; device reports API ${device_sdk}"
+[[ "${device_sdk}" -ge 26 ]] || die "Guphub requires Android 8.0/API 26 or newer; device reports API ${device_sdk}"
 device_abis="$(adb_device shell getprop ro.product.cpu.abilist | tr -d '\r')"
 abi_supported=false
 IFS=',' read -r -a abi_list <<< "${device_abis}"
@@ -346,7 +346,7 @@ if [[ "${api_scheme}" == "http" ]]; then
   fi
 fi
 
-phase "Install and launch Guphup"
+phase "Install and launch Guphub"
 adb_device install -r -t "${apk_path}" >/dev/null
 adb_device shell pm path "${package_name}" >/dev/null \
   || die "Android package manager did not retain ${package_name}"
@@ -365,7 +365,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   [[ -n "${pid}" ]] && break
   sleep 1
 done
-[[ -n "${pid}" ]] || { capture_diagnostics; die "Guphup did not remain running after launch"; }
+[[ -n "${pid}" ]] || { capture_diagnostics; die "Guphub did not remain running after launch"; }
 
 ui_loaded=false
 ui_error=false
@@ -385,13 +385,13 @@ done
 if [[ "${ui_loaded}" != true ]]; then
   capture_diagnostics
   if [[ "${ui_error}" == true ]]; then
-    die "Guphup launched but showed an API error; verify Wi-Fi and the Development settings URL"
+    die "Guphub launched but showed an API error; verify Wi-Fi and the Development settings URL"
   fi
-  die "Guphup launched, but the seeded home screen was not visible; keep the phone unlocked and rerun"
+  die "Guphub launched, but the seeded home screen was not visible; keep the phone unlocked and rerun"
 fi
 
 capture_diagnostics
-if grep -Eq 'FATAL EXCEPTION|ANR in com[.]guphup[.]app|Process: com[.]guphup[.]app' "${diagnostic_log}"; then
+if grep -Eq 'FATAL EXCEPTION|ANR in com[.]guphub[.]app|Process: com[.]guphub[.]app' "${diagnostic_log}"; then
   die "Android reported an app crash or ANR after launch"
 fi
 permission_after="$(permission_state)"
@@ -399,7 +399,7 @@ permission_after="$(permission_state)"
   || die "microphone permission changed unexpectedly during non-audio launch"
 
 phase "Android installation complete"
-note "Guphup is installed and running as process ${pid}."
+note "Guphub is installed and running as process ${pid}."
 note "The phone loaded seeded calls from ${api_url}."
 note "Microphone permission remains ${permission_after}; the user must approve it in-app when hosting."
 note "It is safe to unplug the USB cable."

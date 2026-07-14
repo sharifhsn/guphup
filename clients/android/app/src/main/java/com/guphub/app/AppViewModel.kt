@@ -1,23 +1,23 @@
-package com.guphup.app
+package com.guphub.app
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.guphup.app.audio.AudioRoomConnectionState
-import com.guphup.app.audio.AudioRoomManager
-import com.guphup.app.audio.DefaultAudioRoomManager
-import com.guphup.app.data.ApiException
-import com.guphup.app.data.Call
-import com.guphup.app.data.CallVisibility
-import com.guphup.app.data.CreateCallRequest
-import com.guphup.app.data.DevProfile
-import com.guphup.app.data.GuphupApiClient
-import com.guphup.app.data.InviteResponse
-import com.guphup.app.data.JoinResponse
-import com.guphup.app.data.ParticipantRole
-import com.guphup.app.data.SettingsStore
+import com.guphub.app.audio.AudioRoomConnectionState
+import com.guphub.app.audio.AudioRoomManager
+import com.guphub.app.audio.DefaultAudioRoomManager
+import com.guphub.app.data.ApiException
+import com.guphub.app.data.Call
+import com.guphub.app.data.CallVisibility
+import com.guphub.app.data.CreateCallRequest
+import com.guphub.app.data.DevProfile
+import com.guphub.app.data.GuphubApiClient
+import com.guphub.app.data.InviteResponse
+import com.guphub.app.data.JoinResponse
+import com.guphub.app.data.ParticipantRole
+import com.guphub.app.data.SettingsStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,7 +40,7 @@ sealed interface AppDestination {
 data class AppUiState(
     val destination: AppDestination = AppDestination.Home,
     val profile: DevProfile = DevProfile.default,
-    val baseUrl: String = BuildConfig.GUPHUP_API_BASE_URL,
+    val baseUrl: String = BuildConfig.GUPHUB_API_BASE_URL,
     val calls: List<Call> = emptyList(),
     val selectedCall: Call? = null,
     val activeCall: Call? = null,
@@ -50,7 +50,7 @@ data class AppUiState(
     val error: String? = null,
 )
 
-class GuphupViewModel(
+class GuphubViewModel(
     application: Application,
     val audioRoom: AudioRoomManager = DefaultAudioRoomManager(application),
     private val settingsStore: SettingsStore = SettingsStore(application),
@@ -245,7 +245,7 @@ class GuphupViewModel(
     }
 
     private suspend fun connectToCall(
-        api: GuphupApiClient,
+        api: GuphubApiClient,
         call: Call,
         grant: JoinResponse,
     ) {
@@ -291,9 +291,9 @@ class GuphupViewModel(
         }
     }
 
-    private fun client(): GuphupApiClient {
+    private fun client(): GuphubApiClient {
         val state = mutableUi.value
-        return GuphupApiClient(baseUrl = state.baseUrl, userId = state.profile.id)
+        return GuphubApiClient(baseUrl = state.baseUrl, userId = state.profile.id)
     }
 
     private fun requireSelectedCall(): Call =
@@ -324,8 +324,8 @@ class GuphupViewModel(
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(GuphupViewModel::class.java))
-            return GuphupViewModel(application) as T
+            require(modelClass.isAssignableFrom(GuphubViewModel::class.java))
+            return GuphubViewModel(application) as T
         }
     }
 }

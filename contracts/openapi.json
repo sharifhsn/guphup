@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Guphup Control Plane API",
-    "description": "Versioned contract for Guphup call discovery, access, lifecycle, trust, and LiveKit grants. The committed security scheme is local development only.",
+    "title": "Guphub Control Plane API",
+    "description": "Versioned contract for Guphub call discovery, access, lifecycle, trust, and LiveKit grants. The committed security scheme is local development only.",
     "license": {
       "name": "Proprietary",
       "identifier": "LicenseRef-Proprietary"
@@ -1226,7 +1226,7 @@
       "dev_user": {
         "type": "apiKey",
         "in": "header",
-        "name": "X-Guphup-Dev-User",
+        "name": "X-Guphub-Dev-User",
         "description": "Local/test UUID identity only. Replace with production authentication before deployment."
       }
     }

@@ -56,7 +56,7 @@ struct RootView: View {
                 .padding(.bottom, 32)
             }
             .background(canvas.ignoresSafeArea())
-            .navigationTitle("Guphup")
+            .navigationTitle("Guphub")
             .navigationDestination(for: Call.self) { CallDetailView(call: $0) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -319,13 +319,13 @@ struct CallDetailView: View {
             if let invite {
                 Text(invite.inviteToken).font(.caption.monospaced()).textSelection(.enabled)
                 ShareLink(
-                    item: "Guphup call \(shown.id.uuidString)\nInvite: \(invite.inviteToken)",
-                    subject: Text("Join my Guphup call")
+                    item: "Guphub call \(shown.id.uuidString)\nInvite: \(invite.inviteToken)",
+                    subject: Text("Join my Guphub call")
                 ) {
                     Label("Share invite", systemImage: "square.and.arrow.up")
                 }
             } else {
-                ShareLink(item: "Guphup call ID: \(shown.id.uuidString)") {
+                ShareLink(item: "Guphub call ID: \(shown.id.uuidString)") {
                     Label("Share call ID", systemImage: "square.and.arrow.up")
                 }
             }

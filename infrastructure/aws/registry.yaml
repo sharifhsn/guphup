@@ -1,10 +1,10 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Guphup staging container registry
+Description: Guphub staging container registry
 
 Parameters:
   RepositoryName:
     Type: String
-    Default: guphup-staging-api
+    Default: guphub-staging-api
     AllowedPattern: "[a-z0-9]+(?:[._/-][a-z0-9]+)*"
   EnvironmentName:
     Type: String
@@ -39,7 +39,7 @@ Resources:
           }
       Tags:
         - Key: Project
-          Value: Guphup
+          Value: Guphub
         - Key: Environment
           Value: !Ref EnvironmentName
 

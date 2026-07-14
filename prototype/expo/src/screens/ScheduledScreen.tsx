@@ -20,10 +20,10 @@ export function ScheduledScreen({ call, onHome, onNotify, onProfile }: Props) {
   const saveCalendar = async () => {
     const result = await addCallToCalendar({
       title: `${call.title} — ${call.host}`,
-      description: `${call.description}\nHosted on GupHup Live.`,
+      description: `${call.description}\nHosted on Guphub Live.`,
       startDate,
       endDate: new Date(startDate.getTime() + call.durationMinutes * 60_000),
-      url: `https://guphup.live/calls/${call.id}`,
+      url: `https://guphub.live/calls/${call.id}`,
     });
     onNotify(result.message);
   };

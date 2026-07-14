@@ -26,10 +26,10 @@ export function CallDetailsScreen({ call, onBack, onJoin, onNotify, onProfile }:
     const endDate = new Date(startDate.getTime() + call.minutesRemaining * 60_000);
     const result = await addCallToCalendar({
       title: `${call.title} — ${call.host}`,
-      description: `${call.description}\nHosted by ${call.host} on GupHup Live.`,
+      description: `${call.description}\nHosted by ${call.host} on Guphub Live.`,
       startDate,
       endDate,
-      url: `https://guphup.live/calls/${call.id}`,
+      url: `https://guphub.live/calls/${call.id}`,
     });
     onNotify(result.message);
   };

@@ -1,18 +1,18 @@
-name: guphup
+name: guphub
 
 services:
   db:
     image: postgres:16.4-alpine
     environment:
-      POSTGRES_DB: guphup
-      POSTGRES_USER: guphup
-      POSTGRES_PASSWORD: local-guphup-password
+      POSTGRES_DB: guphub
+      POSTGRES_USER: guphub
+      POSTGRES_PASSWORD: local-guphub-password
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U guphup -d guphup"]
+      test: [CMD-SHELL, "pg_isready -U guphub -d guphub"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -23,7 +23,7 @@ services:
       dockerfile: Dockerfile
     entrypoint: ["/usr/local/bin/migrate"]
     environment:
-      DATABASE_URL: postgres://guphup:local-guphup-password@db:5432/guphup
+      DATABASE_URL: postgres://guphub:local-guphub-password@db:5432/guphub
     depends_on:
       db:
         condition: service_healthy
@@ -34,11 +34,11 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     environment:
-      GUPHUP_ENV: local
-      GUPHUP_BIND: 0.0.0.0:8080
-      GUPHUP_PUBLIC_BASE_URL: ${GUPHUP_PUBLIC_BASE_URL:-http://127.0.0.1:8080}
-      GUPHUP_DEV_AUTH: "true"
-      DATABASE_URL: postgres://guphup:local-guphup-password@db:5432/guphup
+      GUPHUB_ENV: local
+      GUPHUB_BIND: 0.0.0.0:8080
+      GUPHUB_PUBLIC_BASE_URL: ${GUPHUB_PUBLIC_BASE_URL:-http://127.0.0.1:8080}
+      GUPHUB_DEV_AUTH: "true"
+      DATABASE_URL: postgres://guphub:local-guphub-password@db:5432/guphub
       LIVEKIT_URL: ${LIVEKIT_URL:-ws://127.0.0.1:7880}
       LIVEKIT_API_URL: ws://livekit-local:7880
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Run bash scripts/init-env.sh first}

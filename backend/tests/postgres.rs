@@ -4,7 +4,7 @@ use axum::{
     http::{Method, Request, StatusCode},
 };
 use base64::Engine;
-use guphup_control_plane::{
+use guphub_control_plane::{
     AppState, MIGRATOR,
     config::{Config, Environment},
     router,
@@ -25,7 +25,7 @@ async fn send(
 ) -> (StatusCode, Value) {
     let mut request = Request::builder().method(method).uri(path);
     if let Some(user) = user {
-        request = request.header("X-Guphup-Dev-User", user.to_string());
+        request = request.header("X-Guphub-Dev-User", user.to_string());
     }
     let body = if let Some(value) = body {
         request = request.header("Content-Type", "application/json");

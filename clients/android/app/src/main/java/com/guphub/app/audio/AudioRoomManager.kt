@@ -1,11 +1,11 @@
-package com.guphup.app.audio
+package com.guphub.app.audio
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
-import com.guphup.app.data.JoinResponse
-import com.guphup.app.data.ParticipantRole
+import com.guphub.app.data.JoinResponse
+import com.guphub.app.data.ParticipantRole
 import io.livekit.android.LiveKit
 import io.livekit.android.events.RoomEvent
 import io.livekit.android.room.Room

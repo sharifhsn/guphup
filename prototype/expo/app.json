@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "GupHup Live",
-    "slug": "guphup-live",
+    "name": "Guphub Live",
+    "slug": "guphub-live",
     "version": "1.0.0",
-    "scheme": "guphup",
+    "scheme": "guphub",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -12,8 +12,8 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow GupHup Live to add joined and hosted calls to your calendar.",
-          "writeOnlyCalendarPermission": "Allow GupHup Live to add calls to your calendar.",
+          "calendarPermission": "Allow Guphub Live to add joined and hosted calls to your calendar.",
+          "writeOnlyCalendarPermission": "Allow Guphub Live to add calls to your calendar.",
           "writeOnlyAccess": false
         }
       ],
@@ -21,10 +21,10 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.guphup.live"
+      "bundleIdentifier": "com.guphub.live"
     },
     "android": {
-      "package": "com.guphup.live",
+      "package": "com.guphub.live",
       "adaptiveIcon": {
         "backgroundColor": "#07111F",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -35,8 +35,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "GupHup Live",
-      "shortName": "GupHup",
+      "name": "Guphub Live",
+      "shortName": "Guphub",
       "description": "Start a call. Join a call. Advertise on a call."
     }
   }

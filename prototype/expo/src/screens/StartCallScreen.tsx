@@ -44,7 +44,7 @@ export function StartCallScreen({ onBack, onCreate, onProfile }: Props) {
     const call: Call = {
       id: `call-${Date.now()}`,
       title: title.trim(),
-      description: description.trim() || 'A live conversation hosted on GupHup.',
+      description: description.trim() || 'A live conversation hosted on Guphub.',
       host: 'Host Alice',
       hostInitials: 'SH',
       hostRole: 'Call host',
@@ -254,7 +254,7 @@ export function StartCallScreen({ onBack, onCreate, onProfile }: Props) {
             onPress={createCall}
           />
           <Text style={styles.disclaimer}>
-            By starting a call, you agree to the GupHup community and host standards.
+            By starting a call, you agree to the Guphub community and host standards.
           </Text>
         </View>
       </View>

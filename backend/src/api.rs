@@ -33,9 +33,9 @@ use uuid::Uuid;
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "Guphup Control Plane API",
+        title = "Guphub Control Plane API",
         version = "0.1.0",
-        description = "Versioned contract for Guphup call discovery, access, lifecycle, trust, and LiveKit grants. The committed security scheme is local development only."
+        description = "Versioned contract for Guphub call discovery, access, lifecycle, trust, and LiveKit grants. The committed security scheme is local development only."
     ),
     paths(
         discover_calls,
@@ -96,7 +96,7 @@ impl Modify for ContractMetadata {
             components.add_security_scheme(
                 "dev_user",
                 SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::with_description(
-                    "X-Guphup-Dev-User",
+                    "X-Guphub-Dev-User",
                     "Local/test UUID identity only. Replace with production authentication before deployment.",
                 ))),
             );
@@ -1290,17 +1290,17 @@ fn parse_role(v: &str) -> Result<ParticipantRole, ApiError> {
     }
 }
 fn optional_user(state: &AppState, headers: &HeaderMap) -> Result<Option<UserId>, ApiError> {
-    let Some(value) = headers.get("x-guphup-dev-user") else {
+    let Some(value) = headers.get("x-guphub-dev-user") else {
         return Ok(None);
     };
     if !state.config.dev_auth_enabled {
         return Err(ApiError::unauthorized());
     }
     let value = value.to_str().map_err(|_| {
-        ApiError::bad_request("invalid_dev_user", "X-Guphup-Dev-User must be a UUID")
+        ApiError::bad_request("invalid_dev_user", "X-Guphub-Dev-User must be a UUID")
     })?;
     let id = Uuid::parse_str(value).map_err(|_| {
-        ApiError::bad_request("invalid_dev_user", "X-Guphup-Dev-User must be a UUID")
+        ApiError::bad_request("invalid_dev_user", "X-Guphub-Dev-User must be a UUID")
     })?;
     Ok(Some(UserId(id)))
 }
