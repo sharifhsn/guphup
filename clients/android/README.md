@@ -32,6 +32,23 @@ microphone permission untouched. The generated APK is copied to
 
 Set `GUPHUB_ANDROID_API_URL=http://<mac-lan-ip>:8080` only to override auto-detection. The app also persists an endpoint override under Development settings.
 
+## Windows physical-phone iteration
+
+Install Docker Desktop and Android Studio with SDK Platform 36, Build-Tools,
+and Platform-Tools. Enable USB debugging, connect and unlock one Android phone,
+and accept its RSA prompt. In PowerShell at the repository root:
+
+```powershell
+.\scripts\init-env.ps1
+.\scripts\android-device-install.ps1
+```
+
+The installer starts a LAN-reachable local backend, embeds its API URL in the
+debug APK, installs it, and launches `com.guphub.app`. Edit Android code in
+Codex or Android Studio and rerun the second command to refresh the phone.
+Windows-specific troubleshooting and firewall rules are in
+`docs/GETTING_STARTED.md`.
+
 ## Physical-phone setup
 
 1. Enable Developer options by tapping Build number seven times and enable USB debugging.

@@ -29,6 +29,23 @@ Open this folder in Codex and use the following first prompt:
 See [Getting started with Codex and mobile clients](docs/GETTING_STARTED.md) for
 complete setup, simulator, physical-phone, and two-way-audio instructions.
 
+### Windows + Android
+
+For a Windows contributor iterating on a physical Android phone, install Docker
+Desktop, Android Studio (including Platform Tools), Git, and Codex. Then use
+PowerShell from the repository root:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\init-env.ps1
+.\scripts\android-device-install.ps1
+```
+
+The installer starts a LAN-reachable local stack, builds the debug app against
+it, installs it on one USB-debugged phone, and launches it. After an edit,
+rerun the second command. [Windows Android instructions](docs/GETTING_STARTED.md#windows--android-phone-iteration)
+cover the one-time phone and firewall setup.
+
 ## Repository map
 
 - `backend/` — Rust/Axum API, SQLx migrations, authorization, ranking,

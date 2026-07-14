@@ -30,6 +30,31 @@ make doctor
 `make doctor` reports missing base tools separately from optional iOS/Android
 tools. Ask Codex to fix any reported setup issue, or install it manually.
 
+### Windows + Android phone iteration
+
+For Windows, use PowerShell instead of the macOS `make` commands. Install:
+
+- Git for Windows
+- Docker Desktop with its WSL 2 backend enabled and running
+- Android Studio, including Android SDK Platform 36, Android SDK Build-Tools,
+  and Android SDK Platform-Tools (`adb`)
+- Codex for Windows or the Codex CLI
+
+The Android Studio default SDK location is detected automatically. If a custom
+SDK location is used, set `ANDROID_SDK_ROOT` to it and restart PowerShell.
+
+Clone the repository, open **PowerShell** in its root, and run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\init-env.ps1
+```
+
+This creates an ignored `.env` with random local-only LiveKit credentials. Do
+not copy another developer's `.env` or any AWS credentials. The execution
+policy command applies only to that PowerShell window; it does not change the
+machine-wide setting.
+
 ## 2. Open the repository in Codex
 
 Open the cloned `guphub` folder in the Codex app, IDE extension, or start Codex
@@ -86,7 +111,7 @@ make android-install
 
 The emulator build defaults to `http://10.0.2.2:8080`.
 
-### Physical Android phone
+### macOS physical Android phone
 
 Put the Mac and phone on the same Wi-Fi. Enable Developer options and USB
 debugging on the phone, then run:
@@ -100,6 +125,39 @@ The first command builds and verifies the APK before the cable is needed. The
 second waits for one authorized physical Android device, installs Guphub,
 launches it, and verifies the seeded schedule appears. The reusable APK is
 written to ignored path `dist/Guphub-Android.apk`.
+
+### Windows physical Android phone
+
+Put the laptop and phone on the same Wi-Fi. On the phone, enable Developer
+options by tapping **Build number** seven times, enable **USB debugging**, then
+connect and unlock it. Accept the RSA debugging prompt when Android shows it.
+
+In PowerShell at the repository root, run:
+
+```powershell
+.\scripts\android-device-install.ps1
+```
+
+This one command detects the laptop's LAN address, starts Docker Desktop's
+local API/PostgreSQL/LiveKit stack with phone-reachable settings, builds the
+Android debug APK, installs it on exactly one authorized USB device, and
+launches it. After editing Kotlin or Compose code with Codex or Android Studio,
+run the same command again to rebuild, reinstall, and relaunch.
+
+If Windows Firewall blocks the phone, open an **Administrator** PowerShell once
+and allow the local development ports:
+
+```powershell
+New-NetFirewallRule -DisplayName 'Guphub local TCP' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8080,7880,7881
+New-NetFirewallRule -DisplayName 'Guphub local UDP' -Direction Inbound -Action Allow -Protocol UDP -LocalPort 7882
+```
+
+No AWS, Play Store account, or external deployment is used. If more than one
+device is connected, pass the serial printed by `adb devices`:
+
+```powershell
+.\scripts\android-device-install.ps1 -DeviceSerial <serial>
+```
 
 ### Physical iPhone
 
